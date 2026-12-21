@@ -1,6 +1,6 @@
 {
   "name": "afghanistan-svg-map",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "description": "Interactive SVG map of Afghanistan's 34 provinces (ISO 3166-2:AF) for JavaScript/TypeScript and React. Tooltips, labels, click handling, choropleth colouring, capital markers, Dari/Pashto/English names with RTL support, zero dependencies.",
   "main": "./dist/cjs/index.js",
   "module": "./dist/esm/index.js",
