@@ -110,13 +110,20 @@ const inner = await run(`-i in.json -points inner -o out.json format=geojson`, s
 
 // ── 4. Project & fit ────────────────────────────────────────────────────────
 const rings = (g) => (g.type === "Polygon" ? [g.coordinates] : g.coordinates);
-let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+let minX = Infinity,
+  minY = Infinity,
+  maxX = -Infinity,
+  maxY = -Infinity;
 for (const f of simplified.features) {
-  for (const poly of rings(f.geometry)) for (const ring of poly) for (const [lon, lat] of ring) {
-    const [x, y] = lcc(lon, lat);
-    minX = Math.min(minX, x); maxX = Math.max(maxX, x);
-    minY = Math.min(minY, y); maxY = Math.max(maxY, y);
-  }
+  for (const poly of rings(f.geometry))
+    for (const ring of poly)
+      for (const [lon, lat] of ring) {
+        const [x, y] = lcc(lon, lat);
+        minX = Math.min(minX, x);
+        maxX = Math.max(maxX, x);
+        minY = Math.min(minY, y);
+        maxY = Math.max(maxY, y);
+      }
 }
 const WIDTH = 1000;
 const PAD = 10;
@@ -139,7 +146,8 @@ const pathFor = (geometry) =>
           for (const [x, y] of pts.slice(1)) {
             if (x === px && y === py) continue;
             d += `l${r1(x - px)} ${r1(y - py)}`;
-            px = x; py = y;
+            px = x;
+            py = y;
           }
           return d.replace(/ -/g, "-") + "z";
         })
@@ -152,7 +160,8 @@ const shapes = byCode(simplified);
 const labels = byCode(inner);
 const codes = Object.keys(shapes).sort();
 let vertices = 0;
-for (const c of codes) for (const poly of rings(shapes[c].geometry)) for (const ring of poly) vertices += ring.length - 1;
+for (const c of codes)
+  for (const poly of rings(shapes[c].geometry)) for (const ring of poly) vertices += ring.length - 1;
 
 const body = codes
   .map((c) => {
@@ -201,4 +210,6 @@ ${body}
 };
 `;
 writeFileSync(OUT, file);
-console.log(`wrote ${OUT}: ${codes.length} provinces, ${vertices} vertices, viewBox 0 0 ${WIDTH} ${HEIGHT}, ${(file.length / 1024).toFixed(1)} KB`);
+console.log(
+  `wrote ${OUT}: ${codes.length} provinces, ${vertices} vertices, viewBox 0 0 ${WIDTH} ${HEIGHT}, ${(file.length / 1024).toFixed(1)} KB`,
+);

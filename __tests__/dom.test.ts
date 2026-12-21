@@ -39,7 +39,9 @@ describe("mountMap", () => {
     const caps: string[] = [];
     const provs: string[] = [];
     mountMap(el, { capitals: true, onCapitalClick: (p) => caps.push(p.code), onClick: (p) => provs.push(p.code) });
-    el.querySelector('[data-capital][data-code="AF-HER"] circle')!.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    el.querySelector('[data-capital][data-code="AF-HER"] circle')!.dispatchEvent(
+      new MouseEvent("click", { bubbles: true }),
+    );
     expect(caps).toEqual(["AF-HER"]);
     expect(provs).toEqual([]);
   });
@@ -100,7 +102,12 @@ describe("mountMap keyboard access", () => {
   it("keyboard: false removes tab stops and ignores keys", () => {
     const el = document.createElement("div");
     const clicks: string[] = [];
-    const map = mountMap(el, { keyboard: false, capitals: true, onClick: (p) => clicks.push(p.code), onCapitalClick: () => clicks.push("cap") });
+    const map = mountMap(el, {
+      keyboard: false,
+      capitals: true,
+      onClick: (p) => clicks.push(p.code),
+      onCapitalClick: () => clicks.push("cap"),
+    });
     expect(el.querySelectorAll("[tabindex]")).toHaveLength(0);
     key(map.getElement("AF-KAB")!, "Enter");
     key(el.querySelector("[data-capital]")!, "Enter");

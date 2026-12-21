@@ -15,7 +15,14 @@ describe("SSR (node environment, no DOM)", () => {
 
   it("renderToString renders all 34 provinces with ids and a11y attributes", () => {
     const html = renderToString(
-      <AfghanistanMap lang="fa" showLabels capitals values={{ "AF-KAB": 3 }} selected="AF-HER" onProvinceClick={() => {}} />,
+      <AfghanistanMap
+        lang="fa"
+        showLabels
+        capitals
+        values={{ "AF-KAB": 3 }}
+        selected="AF-HER"
+        onProvinceClick={() => {}}
+      />,
     );
     expect(html.startsWith("<svg")).toBe(true);
     expect(html.match(/<path /g)).toHaveLength(34);

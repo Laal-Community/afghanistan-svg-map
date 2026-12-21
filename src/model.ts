@@ -131,7 +131,11 @@ export interface BuildModelContext {
  * Resolves options into a render model. `instanceId` makes the CSS class
  * (and the title / desc ids) unique per map so several maps can live on one page.
  */
-export const buildMapModel = (options: MapOptions = {}, instanceId = "1", context: BuildModelContext = {}): MapModel => {
+export const buildMapModel = (
+  options: MapOptions = {},
+  instanceId = "1",
+  context: BuildModelContext = {},
+): MapModel => {
   const o = { ...DEFAULT_MAP_OPTIONS, ...options };
   const lang: Lang = o.lang === "fa" || o.lang === "ps" ? o.lang : "en";
   const rtl = lang !== "en";
@@ -157,7 +161,11 @@ export const buildMapModel = (options: MapOptions = {}, instanceId = "1", contex
     const name = p.name[lang];
     let tooltip = "";
     if (o.showTooltip) {
-      tooltip = options.tooltip ? String(options.tooltip(p, value, lang) ?? "") : value === undefined ? name : `${name}: ${fmt(value)}`;
+      tooltip = options.tooltip
+        ? String(options.tooltip(p, value, lang) ?? "")
+        : value === undefined
+          ? name
+          : `${name}: ${fmt(value)}`;
     }
     return {
       code: p.code,
@@ -175,7 +183,12 @@ export const buildMapModel = (options: MapOptions = {}, instanceId = "1", contex
   });
 
   const labels: LabelModel[] = o.showLabels
-    ? PROVINCES.map((p) => ({ code: p.code, x: GEOMETRY[p.code].label[0], y: GEOMETRY[p.code].label[1], text: p.name[lang] }))
+    ? PROVINCES.map((p) => ({
+        code: p.code,
+        x: GEOMETRY[p.code].label[0],
+        y: GEOMETRY[p.code].label[1],
+        text: p.name[lang],
+      }))
     : [];
 
   const cap = resolveCapitals(options.capitals);
@@ -223,7 +236,10 @@ export const buildMapModel = (options: MapOptions = {}, instanceId = "1", contex
     }));
 
   const font = safeCss(
-    options.fontFamily ?? (rtl ? "Vazirmatn, 'Noto Naskh Arabic', Tahoma, 'Segoe UI', sans-serif" : "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"),
+    options.fontFamily ??
+      (rtl
+        ? "Vazirmatn, 'Noto Naskh Arabic', Tahoma, 'Segoe UI', sans-serif"
+        : "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"),
   );
   const focus = safeCss(o.focusColor);
   const bw = Number.isFinite(o.borderWidth) && o.borderWidth >= 0 ? o.borderWidth : DEFAULT_MAP_OPTIONS.borderWidth;
@@ -244,7 +260,9 @@ export const buildMapModel = (options: MapOptions = {}, instanceId = "1", contex
 
   const dims = calculateViewportDimensions(o.size);
   return {
-    className: [cls, "afghanistan-svg-map", options.className ? safeCss(options.className) : ""].filter(Boolean).join(" "),
+    className: [cls, "afghanistan-svg-map", options.className ? safeCss(options.className) : ""]
+      .filter(Boolean)
+      .join(" "),
     viewBox: VIEWBOX,
     width: dims.width,
     ...(dims.height === undefined ? {} : { height: dims.height }),

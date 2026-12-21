@@ -7,8 +7,14 @@ mkdirSync(new URL("../docs/", import.meta.url), { recursive: true });
 
 // Colour by region so neighbouring regions are easy to tell apart.
 const palette = {
-  central: "#fde68a", "central-highlands": "#fbcfe8", eastern: "#bbf7d0", northern: "#bfdbfe",
-  "north-eastern": "#c7d2fe", western: "#fed7aa", southern: "#fecaca", "south-eastern": "#ddd6fe",
+  central: "#fde68a",
+  "central-highlands": "#fbcfe8",
+  eastern: "#bbf7d0",
+  northern: "#bfdbfe",
+  "north-eastern": "#c7d2fe",
+  western: "#fed7aa",
+  southern: "#fecaca",
+  "south-eastern": "#ddd6fe",
 };
 const fills = Object.fromEntries(PROVINCES.map((p) => [p.code, palette[p.region]]));
 const base = { fills, borders: "#475569", showLabels: true, capitals: true, background: "#ffffff", keyboard: false };

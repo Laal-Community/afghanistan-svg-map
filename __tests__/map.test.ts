@@ -1,4 +1,10 @@
-import createMapDefault, { buildMapModel, calculateViewportDimensions, createMap, interpolateColor, PROVINCES } from "../src";
+import createMapDefault, {
+  buildMapModel,
+  calculateViewportDimensions,
+  createMap,
+  interpolateColor,
+  PROVINCES,
+} from "../src";
 
 const parse = (svg: string) => new DOMParser().parseFromString(svg, "image/svg+xml");
 
@@ -52,7 +58,13 @@ describe("createMap", () => {
   });
 
   it("colours provinces by value (choropleth)", () => {
-    const doc = parse(createMap({ values: { "AF-KAB": 10, "AF-HER": 0, "AF-BAL": 5 }, colorScale: { from: "#000000", to: "#ffffff" }, noDataColor: "#eeeeee" }));
+    const doc = parse(
+      createMap({
+        values: { "AF-KAB": 10, "AF-HER": 0, "AF-BAL": 5 },
+        colorScale: { from: "#000000", to: "#ffffff" },
+        noDataColor: "#eeeeee",
+      }),
+    );
     expect(doc.getElementById("AF-HER")?.getAttribute("fill")).toBe("#000000");
     expect(doc.getElementById("AF-KAB")?.getAttribute("fill")).toBe("#ffffff");
     expect(doc.getElementById("AF-BAL")?.getAttribute("fill")).toBe("#808080");
@@ -62,13 +74,15 @@ describe("createMap", () => {
   });
 
   it("accepts a colour function, fixed fills and selection (in that priority)", () => {
-    const doc = parse(createMap({
-      values: { "AF-KAB": 1, "AF-HER": 2 },
-      colorScale: (v) => (v > 1 ? "red" : "blue"),
-      fills: { "AF-HER": "green" },
-      selected: ["AF-KAB"],
-      selectedColor: "gold",
-    }));
+    const doc = parse(
+      createMap({
+        values: { "AF-KAB": 1, "AF-HER": 2 },
+        colorScale: (v) => (v > 1 ? "red" : "blue"),
+        fills: { "AF-HER": "green" },
+        selected: ["AF-KAB"],
+        selectedColor: "gold",
+      }),
+    );
     expect(doc.getElementById("AF-HER")?.getAttribute("fill")).toBe("green");
     expect(doc.getElementById("AF-KAB")?.getAttribute("fill")).toBe("gold");
     expect(doc.getElementById("AF-KAB")?.getAttribute("aria-pressed")).toBe("true");
@@ -105,7 +119,8 @@ describe("createMap", () => {
     const m = buildMapModel({ showLabels: true, capitals: true });
     for (const l of m.labels) {
       const c = m.capitals.find((x) => x.code === l.code)!;
-      const overlaps = Math.abs(l.x - c.x) < (l.text.length * 11 * 0.55) / 2 + c.r && Math.abs(l.y - c.y) < 11 * 0.6 + c.r;
+      const overlaps =
+        Math.abs(l.x - c.x) < (l.text.length * 11 * 0.55) / 2 + c.r && Math.abs(l.y - c.y) < 11 * 0.6 + c.r;
       expect(overlaps).toBe(false);
     }
   });

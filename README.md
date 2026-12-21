@@ -67,7 +67,10 @@ const onSelect = (e) => {
 container.addEventListener("click", onSelect);
 // Provinces are focusable buttons: let keyboard users select them too
 container.addEventListener("keydown", (e) => {
-  if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onSelect(e); }
+  if (e.key === "Enter" || e.key === " ") {
+    e.preventDefault();
+    onSelect(e);
+  }
 });
 ```
 
@@ -94,12 +97,7 @@ import type { ProvinceCode } from "afghanistan-svg-map";
 export default function App() {
   const [selected, setSelected] = useState<ProvinceCode>();
   return (
-    <AfghanistanMap
-      size="responsive"
-      showLabels
-      selected={selected}
-      onProvinceClick={(p) => setSelected(p.code)}
-    />
+    <AfghanistanMap size="responsive" showLabels selected={selected} onProvinceClick={(p) => setSelected(p.code)} />
   );
 }
 ```
@@ -131,7 +129,7 @@ Fixed colours per province go in `fills: { "AF-PAN": "#22c55e" }` (they win over
 ## 🌐 Dari & Pashto (RTL)
 
 ```javascript
-createMap({ lang: "fa", showLabels: true });             // Dari: «کابل»، «هرات»، «قندهار»
+createMap({ lang: "fa", showLabels: true }); // Dari: «کابل»، «هرات»، «قندهار»
 createMap({ lang: "ps", showLabels: true, capitals: { showNames: true } }); // Pashto: «کندهار»، «ننګرهار»
 ```
 
@@ -168,32 +166,32 @@ Use `projectLonLat(lon, lat)` to place anything else on the map: it returns `{ x
 
 Returns a complete `<svg>` string. Every province is a `<path>` with `id` (ISO code, optionally prefixed), `data-code`, `data-name`, `data-name-en`, `data-region` and, with `values`, `data-value`. Capitals are `<g data-capital="true" data-code data-name>`.
 
-| Option | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `background` | `string` | `"#f0f0f0"` | Province fill colour |
-| `borders` | `string` | `"#333333"` | Border colour |
-| `borderWidth` | `number` | `0.8` | Border width (viewBox units) |
-| `hoverColor` | `string` | `"#d0e0ff"` | Fill on hover |
-| `size` | `"xs"`…`"4xl"` \| `number` \| `"responsive"` | `"lg"` | Same presets as svg-world-maps (`lg` = 1000 px wide); a scale factor; or `width="100%"` |
-| `showLabels` | `boolean` | `false` | Province name labels |
-| `showTooltip` | `boolean` | `true` | Native `<title>` tooltips |
-| `capitals` | `boolean \| { color?, radius?, showNames? }` | `false` | Capital-city markers |
-| `lang` | `"en" \| "fa" \| "ps"` | `"en"` | Language of labels, tooltips, `data-name` |
-| `values` | `Partial<Record<ProvinceCode, number>>` | — | Data for a choropleth |
-| `colorScale` | `{ from?, to?, min?, max? } \| (value, province) => string` | `#dbeafe → #1e3a8a` | How values become colours |
-| `noDataColor` | `string` | `background` | Fill for provinces without a value |
-| `fills` | `Partial<Record<ProvinceCode, string>>` | — | Fixed fill per province |
-| `selected` | `ProvinceCode \| ProvinceCode[]` | — | Highlighted province(s): `afg-selected` class and `aria-pressed="true"` |
-| `selectedColor` | `string` | `"#3b82f6"` | Fill of selected provinces |
-| `tooltip` | `(province, value, lang) => string` | — | Custom tooltip text (`""` hides it) |
-| `markers` | `{ lon, lat, label?, color?, radius?, id? }[]` | — | Custom markers |
-| `labelColor` / `labelSize` / `fontFamily` | `string` / `number` / `string` | `#333333` / `11` / system | Label styling |
-| `idPrefix` | `string` | `""` | Prefix for element ids when several maps share a page |
-| `title` | `string` | "Map of Afghanistan" (in `lang`) | Accessible name (`<title>`, via `aria-labelledby`) |
-| `description` | `string` | "Interactive map of the 34 provinces of Afghanistan." (in `lang`) | Accessible description (`<desc>`, via `aria-describedby`) |
-| `keyboard` | `boolean` | `true` | Focusable provinces operable with Enter / Space; `false` for a static `role="img"` map |
-| `focusColor` | `string` | `"#f59e0b"` | Colour of the keyboard focus ring |
-| `className` | `string` | — | Extra class on the `<svg>` |
+| Option                                    | Type                                                        | Default                                                           | Description                                                                             |
+| :---------------------------------------- | :---------------------------------------------------------- | :---------------------------------------------------------------- | :-------------------------------------------------------------------------------------- |
+| `background`                              | `string`                                                    | `"#f0f0f0"`                                                       | Province fill colour                                                                    |
+| `borders`                                 | `string`                                                    | `"#333333"`                                                       | Border colour                                                                           |
+| `borderWidth`                             | `number`                                                    | `0.8`                                                             | Border width (viewBox units)                                                            |
+| `hoverColor`                              | `string`                                                    | `"#d0e0ff"`                                                       | Fill on hover                                                                           |
+| `size`                                    | `"xs"`…`"4xl"` \| `number` \| `"responsive"`                | `"lg"`                                                            | Same presets as svg-world-maps (`lg` = 1000 px wide); a scale factor; or `width="100%"` |
+| `showLabels`                              | `boolean`                                                   | `false`                                                           | Province name labels                                                                    |
+| `showTooltip`                             | `boolean`                                                   | `true`                                                            | Native `<title>` tooltips                                                               |
+| `capitals`                                | `boolean \| { color?, radius?, showNames? }`                | `false`                                                           | Capital-city markers                                                                    |
+| `lang`                                    | `"en" \| "fa" \| "ps"`                                      | `"en"`                                                            | Language of labels, tooltips, `data-name`                                               |
+| `values`                                  | `Partial<Record<ProvinceCode, number>>`                     | —                                                                 | Data for a choropleth                                                                   |
+| `colorScale`                              | `{ from?, to?, min?, max? } \| (value, province) => string` | `#dbeafe → #1e3a8a`                                               | How values become colours                                                               |
+| `noDataColor`                             | `string`                                                    | `background`                                                      | Fill for provinces without a value                                                      |
+| `fills`                                   | `Partial<Record<ProvinceCode, string>>`                     | —                                                                 | Fixed fill per province                                                                 |
+| `selected`                                | `ProvinceCode \| ProvinceCode[]`                            | —                                                                 | Highlighted province(s): `afg-selected` class and `aria-pressed="true"`                 |
+| `selectedColor`                           | `string`                                                    | `"#3b82f6"`                                                       | Fill of selected provinces                                                              |
+| `tooltip`                                 | `(province, value, lang) => string`                         | —                                                                 | Custom tooltip text (`""` hides it)                                                     |
+| `markers`                                 | `{ lon, lat, label?, color?, radius?, id? }[]`              | —                                                                 | Custom markers                                                                          |
+| `labelColor` / `labelSize` / `fontFamily` | `string` / `number` / `string`                              | `#333333` / `11` / system                                         | Label styling                                                                           |
+| `idPrefix`                                | `string`                                                    | `""`                                                              | Prefix for element ids when several maps share a page                                   |
+| `title`                                   | `string`                                                    | "Map of Afghanistan" (in `lang`)                                  | Accessible name (`<title>`, via `aria-labelledby`)                                      |
+| `description`                             | `string`                                                    | "Interactive map of the 34 provinces of Afghanistan." (in `lang`) | Accessible description (`<desc>`, via `aria-describedby`)                               |
+| `keyboard`                                | `boolean`                                                   | `true`                                                            | Focusable provinces operable with Enter / Space; `false` for a static `role="img"` map  |
+| `focusColor`                              | `string`                                                    | `"#f59e0b"`                                                       | Colour of the keyboard focus ring                                                       |
+| `className`                               | `string`                                                    | —                                                                 | Extra class on the `<svg>`                                                              |
 
 ### `mountMap(container, options & { onClick?, onHover?, onLeave?, onCapitalClick? })`
 
@@ -205,16 +203,16 @@ All `createMap` options as props, plus `onProvinceClick`, `onProvinceHover`, `on
 
 ### Data helpers (also in `afghanistan-svg-map/data`)
 
-| Export | Description |
-| :--- | :--- |
-| `PROVINCES` | 34 × `{ code, name: { en, fa, ps }, aliases, capital: { name, lon, lat }, region }` |
-| `PROVINCE_CODES`, `REGIONS` | ISO codes; the 8 regions with en / fa / ps names |
-| `getProvince(code)` | `"AF-KAB"`, `"kab"` → province |
-| `findProvince(query)` | Code or any name / alias in any script: `"Hilmand"`, `"ولایت هرات"`, `"کندهار"` |
-| `getProvinceName(code, lang)`, `getProvincesByRegion(id)`, `isProvinceCode(x)` | Small helpers |
-| `GEOMETRY` | `{ [code]: { d, label: [x, y] } }` raw SVG geometry |
-| `VIEWBOX`, `VIEWBOX_WIDTH`, `VIEWBOX_HEIGHT`, `PROJECTION`, `projectLonLat(lon, lat)` | Map space |
-| `AFGHANISTAN` | The map in svg-world-maps' `MapData` shape (`viewBox`, `states`, `labels`, `capitals`) |
+| Export                                                                                | Description                                                                            |
+| :------------------------------------------------------------------------------------ | :------------------------------------------------------------------------------------- |
+| `PROVINCES`                                                                           | 34 × `{ code, name: { en, fa, ps }, aliases, capital: { name, lon, lat }, region }`    |
+| `PROVINCE_CODES`, `REGIONS`                                                           | ISO codes; the 8 regions with en / fa / ps names                                       |
+| `getProvince(code)`                                                                   | `"AF-KAB"`, `"kab"` → province                                                         |
+| `findProvince(query)`                                                                 | Code or any name / alias in any script: `"Hilmand"`, `"ولایت هرات"`, `"کندهار"`        |
+| `getProvinceName(code, lang)`, `getProvincesByRegion(id)`, `isProvinceCode(x)`        | Small helpers                                                                          |
+| `GEOMETRY`                                                                            | `{ [code]: { d, label: [x, y] } }` raw SVG geometry                                    |
+| `VIEWBOX`, `VIEWBOX_WIDTH`, `VIEWBOX_HEIGHT`, `PROJECTION`, `projectLonLat(lon, lat)` | Map space                                                                              |
+| `AFGHANISTAN`                                                                         | The map in svg-world-maps' `MapData` shape (`viewBox`, `states`, `labels`, `capitals`) |
 
 ```javascript
 // Use the same geometry inside svg-world-maps
@@ -227,42 +225,42 @@ registerMapData("afghanistan", AFGHANISTAN);
 
 ## 🗂️ Provinces
 
-| Code | English | Dari | Pashto | Capital |
-| :--- | :--- | :--- | :--- | :--- |
-| AF-BDS | Badakhshan | بدخشان | بدخشان | Fayzabad |
-| AF-BDG | Badghis | بادغیس | بادغيس | Qala-e-Naw |
-| AF-BGL | Baghlan | بغلان | بغلان | Pul-e Khumri |
-| AF-BAL | Balkh | بلخ | بلخ | Mazar-i-Sharif |
-| AF-BAM | Bamyan | بامیان | باميان | Bamyan |
-| AF-DAY | Daykundi | دایکندی | دايکندي | Nili |
-| AF-FRA | Farah | فراه | فراه | Farah |
-| AF-FYB | Faryab | فاریاب | فارياب | Maymana |
-| AF-GHA | Ghazni | غزنی | غزني | Ghazni |
-| AF-GHO | Ghor | غور | غور | Chaghcharan |
-| AF-HEL | Helmand | هلمند | هلمند | Lashkar Gah |
-| AF-HER | Herat | هرات | هرات | Herat |
-| AF-JOW | Jowzjan | جوزجان | جوزجان | Sheberghan |
-| AF-KAB | Kabul | کابل | کابل | Kabul |
-| AF-KAN | Kandahar | قندهار | کندهار | Kandahar |
-| AF-KAP | Kapisa | کاپیسا | کاپيسا | Mahmud-i-Raqi |
-| AF-KHO | Khost | خوست | خوست | Khost |
-| AF-KNR | Kunar | کنر | کونړ | Asadabad |
-| AF-KDZ | Kunduz | کندز | کندز | Kunduz |
-| AF-LAG | Laghman | لغمان | لغمان | Mehtarlam |
-| AF-LOG | Logar | لوگر | لوګر | Pul-i-Alam |
-| AF-NAN | Nangarhar | ننگرهار | ننګرهار | Jalalabad |
-| AF-NIM | Nimruz | نیمروز | نيمروز | Zaranj |
-| AF-NUR | Nuristan | نورستان | نورستان | Parun |
-| AF-PAN | Panjshir | پنجشیر | پنجشير | Bazarak |
-| AF-PAR | Parwan | پروان | پروان | Charikar |
-| AF-PIA | Paktia | پکتیا | پکتيا | Gardez |
-| AF-PKA | Paktika | پکتیکا | پکتيکا | Sharana |
-| AF-SAM | Samangan | سمنگان | سمنګان | Aybak |
-| AF-SAR | Sar-e Pol | سرپل | سرپل | Sar-e Pol |
-| AF-TAK | Takhar | تخار | تخار | Taloqan |
-| AF-URU | Uruzgan | ارزگان | اروزګان | Tarinkot |
-| AF-WAR | Maidan Wardak | میدان وردک | ميدان وردګ | Maidan Shahr |
-| AF-ZAB | Zabul | زابل | زابل | Qalat |
+| Code   | English       | Dari       | Pashto     | Capital        |
+| :----- | :------------ | :--------- | :--------- | :------------- |
+| AF-BDS | Badakhshan    | بدخشان     | بدخشان     | Fayzabad       |
+| AF-BDG | Badghis       | بادغیس     | بادغيس     | Qala-e-Naw     |
+| AF-BGL | Baghlan       | بغلان      | بغلان      | Pul-e Khumri   |
+| AF-BAL | Balkh         | بلخ        | بلخ        | Mazar-i-Sharif |
+| AF-BAM | Bamyan        | بامیان     | باميان     | Bamyan         |
+| AF-DAY | Daykundi      | دایکندی    | دايکندي    | Nili           |
+| AF-FRA | Farah         | فراه       | فراه       | Farah          |
+| AF-FYB | Faryab        | فاریاب     | فارياب     | Maymana        |
+| AF-GHA | Ghazni        | غزنی       | غزني       | Ghazni         |
+| AF-GHO | Ghor          | غور        | غور        | Chaghcharan    |
+| AF-HEL | Helmand       | هلمند      | هلمند      | Lashkar Gah    |
+| AF-HER | Herat         | هرات       | هرات       | Herat          |
+| AF-JOW | Jowzjan       | جوزجان     | جوزجان     | Sheberghan     |
+| AF-KAB | Kabul         | کابل       | کابل       | Kabul          |
+| AF-KAN | Kandahar      | قندهار     | کندهار     | Kandahar       |
+| AF-KAP | Kapisa        | کاپیسا     | کاپيسا     | Mahmud-i-Raqi  |
+| AF-KHO | Khost         | خوست       | خوست       | Khost          |
+| AF-KNR | Kunar         | کنر        | کونړ       | Asadabad       |
+| AF-KDZ | Kunduz        | کندز       | کندز       | Kunduz         |
+| AF-LAG | Laghman       | لغمان      | لغمان      | Mehtarlam      |
+| AF-LOG | Logar         | لوگر       | لوګر       | Pul-i-Alam     |
+| AF-NAN | Nangarhar     | ننگرهار    | ننګرهار    | Jalalabad      |
+| AF-NIM | Nimruz        | نیمروز     | نيمروز     | Zaranj         |
+| AF-NUR | Nuristan      | نورستان    | نورستان    | Parun          |
+| AF-PAN | Panjshir      | پنجشیر     | پنجشير     | Bazarak        |
+| AF-PAR | Parwan        | پروان      | پروان      | Charikar       |
+| AF-PIA | Paktia        | پکتیا      | پکتيا      | Gardez         |
+| AF-PKA | Paktika       | پکتیکا     | پکتيکا     | Sharana        |
+| AF-SAM | Samangan      | سمنگان     | سمنګان     | Aybak          |
+| AF-SAR | Sar-e Pol     | سرپل       | سرپل       | Sar-e Pol      |
+| AF-TAK | Takhar        | تخار       | تخار       | Taloqan        |
+| AF-URU | Uruzgan       | ارزگان     | اروزګان    | Tarinkot       |
+| AF-WAR | Maidan Wardak | میدان وردک | ميدان وردګ | Maidan Shahr   |
+| AF-ZAB | Zabul         | زابل       | زابل       | Qalat          |
 
 Spellings follow common Afghan usage; corrections from native speakers are very welcome.
 
@@ -311,6 +309,7 @@ Natural Earth still uses the pre-2004 province list, so its file labels Panjshir
 ## ❤️ Support
 
 If you find `afghanistan-svg-map` helpful, please consider:
+
 - ⭐ Starring the repository on GitHub
 - 🐦 Sharing it with your network
 - 📢 Telling your friends and colleagues

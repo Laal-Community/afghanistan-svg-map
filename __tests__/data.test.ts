@@ -1,12 +1,55 @@
 import {
-  AFGHANISTAN, findProvince, GEOMETRY, getProvince, getProvinceName, getProvincesByRegion,
-  isProvinceCode, normalizeName, projectLonLat, PROVINCE_CODES, PROVINCES, REGIONS, VIEWBOX_HEIGHT, VIEWBOX_WIDTH,
+  AFGHANISTAN,
+  findProvince,
+  GEOMETRY,
+  getProvince,
+  getProvinceName,
+  getProvincesByRegion,
+  isProvinceCode,
+  normalizeName,
+  projectLonLat,
+  PROVINCE_CODES,
+  PROVINCES,
+  REGIONS,
+  VIEWBOX_HEIGHT,
+  VIEWBOX_WIDTH,
 } from "../src/data";
 
 const ISO_3166_2_AF = [
-  "AF-BAL", "AF-BAM", "AF-BDG", "AF-BDS", "AF-BGL", "AF-DAY", "AF-FRA", "AF-FYB", "AF-GHA", "AF-GHO", "AF-HEL", "AF-HER",
-  "AF-JOW", "AF-KAB", "AF-KAN", "AF-KAP", "AF-KDZ", "AF-KHO", "AF-KNR", "AF-LAG", "AF-LOG", "AF-NAN", "AF-NIM", "AF-NUR",
-  "AF-PAN", "AF-PAR", "AF-PIA", "AF-PKA", "AF-SAM", "AF-SAR", "AF-TAK", "AF-URU", "AF-WAR", "AF-ZAB",
+  "AF-BAL",
+  "AF-BAM",
+  "AF-BDG",
+  "AF-BDS",
+  "AF-BGL",
+  "AF-DAY",
+  "AF-FRA",
+  "AF-FYB",
+  "AF-GHA",
+  "AF-GHO",
+  "AF-HEL",
+  "AF-HER",
+  "AF-JOW",
+  "AF-KAB",
+  "AF-KAN",
+  "AF-KAP",
+  "AF-KDZ",
+  "AF-KHO",
+  "AF-KNR",
+  "AF-LAG",
+  "AF-LOG",
+  "AF-NAN",
+  "AF-NIM",
+  "AF-NUR",
+  "AF-PAN",
+  "AF-PAR",
+  "AF-PIA",
+  "AF-PKA",
+  "AF-SAM",
+  "AF-SAR",
+  "AF-TAK",
+  "AF-URU",
+  "AF-WAR",
+  "AF-ZAB",
 ];
 
 describe("province metadata", () => {
@@ -94,11 +137,19 @@ describe("geometry", () => {
   const numbers = (d: string) => (d.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
   const absolutePoints = (d: string): Array<[number, number]> => {
     const pts: Array<[number, number]> = [];
-    let x = 0, y = 0;
+    let x = 0,
+      y = 0;
     for (const seg of d.match(/[MlZz][^MlZz]*/g) ?? []) {
       const [a, b] = numbers(seg.slice(1));
-      if (seg[0] === "M") { x = a!; y = b!; pts.push([x, y]); }
-      else if (seg[0] === "l") { x += a!; y += b!; pts.push([x, y]); }
+      if (seg[0] === "M") {
+        x = a!;
+        y = b!;
+        pts.push([x, y]);
+      } else if (seg[0] === "l") {
+        x += a!;
+        y += b!;
+        pts.push([x, y]);
+      }
     }
     return pts;
   };
@@ -108,16 +159,20 @@ describe("geometry", () => {
       const g = GEOMETRY[code];
       expect(g.d).toMatch(/^M[\d.]+ [\d.]+(l-?[\d.]+-?[\d.]+|l-?[\d.]+ -?[\d.]+)+z/);
       const [x, y] = g.label;
-      expect(x).toBeGreaterThan(0); expect(x).toBeLessThan(VIEWBOX_WIDTH);
-      expect(y).toBeGreaterThan(0); expect(y).toBeLessThan(VIEWBOX_HEIGHT);
+      expect(x).toBeGreaterThan(0);
+      expect(x).toBeLessThan(VIEWBOX_WIDTH);
+      expect(y).toBeGreaterThan(0);
+      expect(y).toBeLessThan(VIEWBOX_HEIGHT);
     }
   });
 
   it("stays inside the viewBox", () => {
     for (const code of PROVINCE_CODES) {
       for (const [x, y] of absolutePoints(GEOMETRY[code].d)) {
-        expect(x).toBeGreaterThanOrEqual(0); expect(x).toBeLessThanOrEqual(VIEWBOX_WIDTH);
-        expect(y).toBeGreaterThanOrEqual(0); expect(y).toBeLessThanOrEqual(VIEWBOX_HEIGHT);
+        expect(x).toBeGreaterThanOrEqual(0);
+        expect(x).toBeLessThanOrEqual(VIEWBOX_WIDTH);
+        expect(y).toBeGreaterThanOrEqual(0);
+        expect(y).toBeLessThanOrEqual(VIEWBOX_HEIGHT);
       }
     }
   });
@@ -147,6 +202,10 @@ describe("geometry", () => {
     expect(AFGHANISTAN.states).toHaveLength(34);
     expect(AFGHANISTAN.labels).toHaveLength(34);
     expect(AFGHANISTAN.capitals).toHaveLength(34);
-    expect(AFGHANISTAN.states[0]).toEqual({ code: expect.any(String), name: expect.any(String), path: expect.any(String) });
+    expect(AFGHANISTAN.states[0]).toEqual({
+      code: expect.any(String),
+      name: expect.any(String),
+      path: expect.any(String),
+    });
   });
 });

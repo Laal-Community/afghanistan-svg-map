@@ -10,7 +10,7 @@
  */
 import { GEOMETRY, VIEWBOX, VIEWBOX_HEIGHT, VIEWBOX_WIDTH } from "./geometry.js";
 import { projectLonLat } from "./projection.js";
-import { PROVINCES, PROVINCE_CODES, REGIONS } from "./provinces.js";
+import { PROVINCES } from "./provinces.js";
 import type { Lang, Province, ProvinceCode, RegionId } from "./provinces.js";
 
 export { GEOMETRY, PROJECTION, VIEWBOX, VIEWBOX_HEIGHT, VIEWBOX_WIDTH } from "./geometry.js";
@@ -23,8 +23,7 @@ export type { Lang, LocalizedName, Province, ProvinceCode, Region, RegionId } fr
 const BY_CODE = new Map<string, Province>(PROVINCES.map((p) => [p.code, p]));
 
 /** Type guard: is `code` one of the 34 ISO 3166-2:AF province codes? */
-export const isProvinceCode = (code: unknown): code is ProvinceCode =>
-  typeof code === "string" && BY_CODE.has(code);
+export const isProvinceCode = (code: unknown): code is ProvinceCode => typeof code === "string" && BY_CODE.has(code);
 
 /**
  * Returns a province by its ISO 3166-2:AF code (case-insensitive; the `AF-`
@@ -58,7 +57,7 @@ export const normalizeName = (name: string): string =>
     .replace(/[أإآ]/g, "ا")
     .replace(/\b(province|wilayat|velayat)\b/g, "")
     .replace(/(ولایت|ولسوالی)/g, "")
-    .replace(/[\s\u200c\u200d\-_'’.(),]/g, "");
+    .replace(/[\s\-_'’.(),]|\u200c|\u200d/g, ""); // spaces, punctuation, ZWNJ, ZWJ
 
 const NAME_INDEX = new Map<string, Province>();
 for (const p of PROVINCES) {
@@ -80,12 +79,10 @@ export const findProvince = (query: string): Province | undefined =>
   getProvince(query) ?? NAME_INDEX.get(normalizeName(query));
 
 /** Returns a province's name in the requested language. */
-export const getProvinceName = (code: ProvinceCode, lang: Lang = "en"): string =>
-  BY_CODE.get(code)?.name[lang] ?? code;
+export const getProvinceName = (code: ProvinceCode, lang: Lang = "en"): string => BY_CODE.get(code)?.name[lang] ?? code;
 
 /** Returns the provinces of one region. */
-export const getProvincesByRegion = (region: RegionId): Province[] =>
-  PROVINCES.filter((p) => p.region === region);
+export const getProvincesByRegion = (region: RegionId): Province[] => PROVINCES.filter((p) => p.region === region);
 
 /**
  * The whole map in the `MapData` shape used by
@@ -116,4 +113,3 @@ export const AFGHANISTAN = {
     ...projectLonLat(p.capital.lon, p.capital.lat),
   })),
 };
-

@@ -36,7 +36,7 @@ npm install afghanistan-svg-map
 import { createMap } from "afghanistan-svg-map";
 
 document.getElementById("map").innerHTML = createMap({
-  lang: "fa",          // "fa" دری، "ps" پشتو، "en" انگلیسی
+  lang: "fa", // "fa" دری، "ps" پشتو، "en" انگلیسی
   showLabels: true,
   capitals: true,
   values: { "AF-KAB": 10, "AF-HER": 6, "AF-BAL": 4 },

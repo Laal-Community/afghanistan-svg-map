@@ -28,9 +28,7 @@ export const SIZE_PRESETS = {
  * Calculates the `width` / `height` attributes for a size.
  * `"responsive"` returns `width: "100%"` and no height.
  */
-export const calculateViewportDimensions = (
-  size: MapSize = "lg",
-): { width: string; height?: string } => {
+export const calculateViewportDimensions = (size: MapSize = "lg"): { width: string; height?: string } => {
   if (size === "responsive") return { width: "100%" };
   const scale =
     typeof size === "number" && Number.isFinite(size) && size > 0

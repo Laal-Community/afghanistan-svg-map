@@ -6,8 +6,14 @@ import { fileURLToPath } from "node:url";
 
 const dist = fileURLToPath(new URL("../dist/", import.meta.url));
 
-writeFileSync(join(dist, "esm", "package.json"), JSON.stringify({ type: "module", sideEffects: false }, null, 2) + "\n");
-writeFileSync(join(dist, "cjs", "package.json"), JSON.stringify({ type: "commonjs", sideEffects: false }, null, 2) + "\n");
+writeFileSync(
+  join(dist, "esm", "package.json"),
+  JSON.stringify({ type: "module", sideEffects: false }, null, 2) + "\n",
+);
+writeFileSync(
+  join(dist, "cjs", "package.json"),
+  JSON.stringify({ type: "commonjs", sideEffects: false }, null, 2) + "\n",
+);
 
 // The React entry must start with the "use client" directive so React Server
 // Components (e.g. the Next.js App Router) treat it as a client component.

@@ -17,9 +17,10 @@ If you discover a security vulnerability in `afghanistan-svg-map`, please report
 
 ### How to Report
 
-Please email **homayoun763@gmail.com** with the details of the vulnerability. 
+Please email **homayoun763@gmail.com** with the details of the vulnerability.
 
 When reporting, please include as much of the following information as possible to help us understand and resolve the issue:
+
 - A clear description of the vulnerability.
 - Steps to reproduce the issue (if applicable).
 - The potential impact of the vulnerability.

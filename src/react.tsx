@@ -35,7 +35,10 @@ export interface AfghanistanMapProps extends MapOptions {
    * Called when a capital marker is clicked. With `keyboard` on, capital
    * markers become focusable and Enter / Space call it too.
    */
-  onCapitalClick?: (province: Province, event: React.MouseEvent<SVGGElement> | React.KeyboardEvent<SVGGElement>) => void;
+  onCapitalClick?: (
+    province: Province,
+    event: React.MouseEvent<SVGGElement> | React.KeyboardEvent<SVGGElement>,
+  ) => void;
   /** Inline style for the `<svg>` element. */
   style?: React.CSSProperties;
 }
@@ -45,15 +48,10 @@ const isActivationKey = (e: React.KeyboardEvent): boolean =>
   (e.key === "Enter" || e.key === " " || e.key === "Spacebar") && !e.repeat;
 
 let fallbackCounter = 0;
-const useStableId = (): string => {
-  const useId = (React as unknown as { useId?: () => string }).useId;
-  if (useId) return useId();
-  // React < 18: fall back to a per-instance counter.
-  // eslint-disable-next-line react-hooks/rules-of-hooks
-  const ref = React.useRef<string | null>(null);
-  if (ref.current === null) ref.current = `r${++fallbackCounter}`;
-  return ref.current;
-};
+/** React < 18 has no `useId`: fall back to a per-instance counter. */
+const useFallbackId = (): string => React.useState(() => `r${++fallbackCounter}`)[0];
+// Picked once per React version, so the hook call order never changes.
+const useStableId: () => string = (React as unknown as { useId?: () => string }).useId ?? useFallbackId;
 
 /**
  * Interactive SVG map of Afghanistan's 34 provinces.
@@ -142,7 +140,13 @@ export const AfghanistanMap = (props: AfghanistanMapProps): React.ReactElement =
       ? h(
           "g",
           { className: "afg-labels" },
-          m.labels.map((l) => h("text", { key: l.code, className: "afg-label", x: l.x, y: l.y, "data-code": l.code, direction: dir }, l.text)),
+          m.labels.map((l) =>
+            h(
+              "text",
+              { key: l.code, className: "afg-label", x: l.x, y: l.y, "data-code": l.code, direction: dir },
+              l.text,
+            ),
+          ),
         )
       : null,
     m.capitals.length
@@ -183,7 +187,11 @@ export const AfghanistanMap = (props: AfghanistanMapProps): React.ReactElement =
                 h("circle", { cx: c.x, cy: c.y, r: c.r, fill: c.color, stroke: "#ffffff", strokeWidth: 1.5 }),
               ),
               m.capitalNames
-                ? h("text", { className: "afg-capital-name", x: c.labelX, y: c.y, "data-code": c.code, direction: dir }, c.name)
+                ? h(
+                    "text",
+                    { className: "afg-capital-name", x: c.labelX, y: c.y, "data-code": c.code, direction: dir },
+                    c.name,
+                  )
                 : null,
             ),
           ),

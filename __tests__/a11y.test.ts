@@ -24,7 +24,11 @@ describe("accessibility markup", () => {
   });
 
   it("uses Pashto and English names in aria-label", () => {
-    expect(parse(createMap({ lang: "ps" })).getElementById("AF-KAN")?.getAttribute("aria-label")).toBe("کندهار");
+    expect(
+      parse(createMap({ lang: "ps" }))
+        .getElementById("AF-KAN")
+        ?.getAttribute("aria-label"),
+    ).toBe("کندهار");
     expect(parse(createMap()).getElementById("AF-KAN")?.getAttribute("aria-label")).toBe("Kandahar");
   });
 

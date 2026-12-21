@@ -31,12 +31,28 @@ const run = (cmd, args) => execFileSync(cmd, args, { cwd: work, encoding: "utf8"
 
 console.log(`Smoke-testing ${pkg.name}@${pkg.version} in ${work}`);
 
-const packInfo = JSON.parse(execFileSync(npm, ["pack", "--json", "--ignore-scripts", "--pack-destination", work], { cwd: root, encoding: "utf8" }))[0];
+const packInfo = JSON.parse(
+  execFileSync(npm, ["pack", "--json", "--ignore-scripts", "--pack-destination", work], {
+    cwd: root,
+    encoding: "utf8",
+  }),
+)[0];
 const files = packInfo.files.map((f) => f.path);
-console.log(`  tarball: ${packInfo.filename}, ${(packInfo.size / 1024).toFixed(1)} KB packed, ${(packInfo.unpackedSize / 1024).toFixed(1)} KB unpacked`);
+console.log(
+  `  tarball: ${packInfo.filename}, ${(packInfo.size / 1024).toFixed(1)} KB packed, ${(packInfo.unpackedSize / 1024).toFixed(1)} KB unpacked`,
+);
 
 step("tarball contains both builds and no sources/tests", () => {
-  for (const f of ["dist/esm/index.js", "dist/cjs/index.js", "dist/esm/data/index.js", "dist/cjs/react.js", "dist/esm/package.json", "dist/cjs/package.json", "README.md", "LICENSE"]) {
+  for (const f of [
+    "dist/esm/index.js",
+    "dist/cjs/index.js",
+    "dist/esm/data/index.js",
+    "dist/cjs/react.js",
+    "dist/esm/package.json",
+    "dist/cjs/package.json",
+    "README.md",
+    "LICENSE",
+  ]) {
     if (!files.includes(f)) throw new Error("missing " + f);
   }
   const bad = files.filter((f) => /^(src|__tests__|scripts|data|docs)\//.test(f));
@@ -44,10 +60,22 @@ step("tarball contains both builds and no sources/tests", () => {
 });
 
 writeFileSync(join(work, "package.json"), JSON.stringify({ name: "smoke", private: true, version: "0.0.0" }));
-run(npm, ["install", join(work, packInfo.filename), "react@19", "react-dom@19", "@types/react@19", "typescript@5", "--no-audit", "--no-fund", "--loglevel=error"]);
+run(npm, [
+  "install",
+  join(work, packInfo.filename),
+  "react@19",
+  "react-dom@19",
+  "@types/react@19",
+  "typescript@5",
+  "--no-audit",
+  "--no-fund",
+  "--loglevel=error",
+]);
 
 step("CommonJS require()", () => {
-  writeFileSync(join(work, "test.cjs"), `
+  writeFileSync(
+    join(work, "test.cjs"),
+    `
 const assert = require("node:assert");
 const lib = require("afghanistan-svg-map");
 assert.strictEqual(typeof lib.createMap, "function");
@@ -59,12 +87,15 @@ const { AfghanistanMap } = require("afghanistan-svg-map/react");
 const { renderToStaticMarkup } = require("react-dom/server");
 const { createElement } = require("react");
 assert.ok(renderToStaticMarkup(createElement(AfghanistanMap, { lang: "ps" })).includes("کندهار"));
-`);
+`,
+  );
   run("node", ["test.cjs"]);
 });
 
 step("ESM import", () => {
-  writeFileSync(join(work, "test.mjs"), `
+  writeFileSync(
+    join(work, "test.mjs"),
+    `
 import assert from "node:assert";
 import createMap, { findProvince } from "afghanistan-svg-map";
 import { GEOMETRY } from "afghanistan-svg-map/data";
@@ -73,13 +104,19 @@ assert.strictEqual(typeof createMap, "function");
 assert.strictEqual(findProvince("Hilmand").code, "AF-HEL");
 assert.strictEqual(Object.keys(GEOMETRY).length, 34);
 assert.strictEqual(typeof AfghanistanMap, "function");
-`);
+`,
+  );
   run("node", ["test.mjs"]);
 });
 
-for (const [module, ext] of [["node16", "mts"], ["node16", "cts"]]) {
+for (const [module, ext] of [
+  ["node16", "mts"],
+  ["node16", "cts"],
+]) {
   step(`TypeScript types (${module}, .${ext})`, () => {
-    writeFileSync(join(work, `types.${ext}`), `
+    writeFileSync(
+      join(work, `types.${ext}`),
+      `
 import { createMap, type MapOptions, type ProvinceCode } from "afghanistan-svg-map";
 import { PROVINCES } from "afghanistan-svg-map/data";
 import { AfghanistanMap, type AfghanistanMapProps } from "afghanistan-svg-map/react";
@@ -87,8 +124,19 @@ const code: ProvinceCode = PROVINCES[0]!.code;
 const opts: MapOptions = { lang: "fa", values: { [code]: 1 } };
 const props: AfghanistanMapProps = { ...opts, onProvinceClick: (p) => p.name.ps };
 export const out = [createMap(opts), AfghanistanMap, props] as const;
-`);
-    run("npx", ["tsc", "--noEmit", "--strict", "--skipLibCheck", "--module", module, "--moduleResolution", module, `types.${ext}`]);
+`,
+    );
+    run("npx", [
+      "tsc",
+      "--noEmit",
+      "--strict",
+      "--skipLibCheck",
+      "--module",
+      module,
+      "--moduleResolution",
+      module,
+      `types.${ext}`,
+    ]);
   });
 }
 

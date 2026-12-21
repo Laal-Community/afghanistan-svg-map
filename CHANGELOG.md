@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### 🎉 First preview release
 
 ### 🌍 Added
+
 - **All 34 provinces of Afghanistan** as SVG paths, identified by their ISO 3166-2:AF codes (`AF-KAB`, `AF-HER`, …). Geometry from Natural Earth 1:10m admin-1 (public domain), simplified with topology preserved and projected with a Lambert Conformal Conic projection.
 - **`createMap(options)`**: returns an SVG string; options mirror [`svg-world-maps`](https://github.com/homayounmmdy/svg-world-maps) (`background`, `borders`, `hoverColor`, `size`, `showLabels`, `showTooltip`, `capitals`).
 - **Choropleth colouring** with `values` + `colorScale` (linear hex scale or a function), `fills`, `noDataColor`, and `selected` / `selectedColor`.

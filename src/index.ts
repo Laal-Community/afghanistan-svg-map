@@ -28,14 +28,7 @@ export {
   SIZE_PRESETS,
 } from "./config.js";
 export { interpolateColor, parseHex } from "./color.js";
-export type {
-  CapitalsConfig,
-  CapitalsOption,
-  ColorScale,
-  MapMarker,
-  MapOptions,
-  MapSize,
-} from "./types.js";
+export type { CapitalsConfig, CapitalsOption, ColorScale, MapMarker, MapOptions, MapSize } from "./types.js";
 
 // Counter to ensure every map instance gets a unique CSS class
 let mapInstanceCounter = 0;
@@ -63,7 +56,9 @@ export const renderModel = (m: MapModel): string => {
   out.push(`<title id="${m.titleId}">${escapeXml(m.title)}</title>`);
   out.push(`<desc id="${m.descId}">${escapeXml(m.description)}</desc>`);
   out.push(`<style>${m.css}</style>`);
-  out.push(`<g class="afg-provinces" stroke="${escapeXml(m.borders)}" stroke-width="${m.borderWidth}" stroke-linejoin="round">`);
+  out.push(
+    `<g class="afg-provinces" stroke="${escapeXml(m.borders)}" stroke-width="${m.borderWidth}" stroke-linejoin="round">`,
+  );
   for (const p of m.provinces) {
     out.push(
       `<path id="${escapeXml(p.id)}" class="afg-province${p.selected ? " afg-selected" : ""}" d="${p.d}" fill="${escapeXml(p.fill)}"` +
@@ -95,7 +90,9 @@ export const renderModel = (m: MapModel): string => {
           `<circle cx="${c.x}" cy="${c.y}" r="${c.r}" fill="${escapeXml(c.color)}" stroke="#ffffff" stroke-width="1.5"/></g>`,
       );
       if (m.capitalNames) {
-        out.push(`<text class="afg-capital-name" x="${c.labelX}" y="${c.y}" data-code="${c.code}"${dir}>${name}</text>`);
+        out.push(
+          `<text class="afg-capital-name" x="${c.labelX}" y="${c.y}" data-code="${c.code}"${dir}>${name}</text>`,
+        );
       }
     }
     out.push(`</g>`);
