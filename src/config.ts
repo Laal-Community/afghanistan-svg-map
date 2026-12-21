@@ -68,6 +68,8 @@ export const DEFAULT_MAP_OPTIONS = {
   labelColor: "#333333",
   labelSize: 11,
   idPrefix: "",
+  keyboard: true,
+  focusColor: "#f59e0b",
 } as const;
 
 /** Default map titles per language. */
@@ -75,4 +77,11 @@ export const MAP_TITLES = {
   en: "Map of Afghanistan",
   fa: "نقشهٔ افغانستان",
   ps: "د افغانستان نقشه",
+} as const;
+
+/** Default map descriptions per language. */
+export const MAP_DESCRIPTIONS = {
+  en: "Interactive map of the 34 provinces of Afghanistan.",
+  fa: "نقشهٔ تعاملی ۳۴ ولایت افغانستان.",
+  ps: "د افغانستان د ۳۴ ولایتونو تعاملي نقشه.",
 } as const;

@@ -71,7 +71,9 @@ describe("createMap", () => {
     }));
     expect(doc.getElementById("AF-HER")?.getAttribute("fill")).toBe("green");
     expect(doc.getElementById("AF-KAB")?.getAttribute("fill")).toBe("gold");
-    expect(doc.getElementById("AF-KAB")?.getAttribute("aria-selected")).toBe("true");
+    expect(doc.getElementById("AF-KAB")?.getAttribute("aria-pressed")).toBe("true");
+    expect(doc.getElementById("AF-HER")?.getAttribute("aria-pressed")).toBe("false");
+    expect(doc.getElementById("AF-KAB")?.getAttribute("class")).toContain("afg-selected");
   });
 
   it("rejects non-hex colours in a linear colour scale", () => {

@@ -18,4 +18,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`mountMap()`** vanilla helper with delegated click / hover / leave handlers.
 - **`<AfghanistanMap />`** React component in `afghanistan-svg-map/react`.
 - **`afghanistan-svg-map/data`** entry: `PROVINCES`, `REGIONS`, `GEOMETRY`, lookups (`getProvince`, `findProvince`), and `AFGHANISTAN` in svg-world-maps' `MapData` shape.
+- **Keyboard accessibility** (`keyboard`, default `true`): every province is a focusable `role="button"` with a localized `aria-label` and `aria-pressed` for the selection; a `:focus-visible` ring (`focusColor`); Enter / Space trigger `mountMap`'s `onClick` and the React `onProvinceClick` (capital markers too, when a capital handler is set). The `<svg>` is a labelled `role="group"` with `<title>` + `<desc>` (`title`, `description`); `keyboard: false` gives a static `role="img"` map. `mountMap` keeps focus across `update()`.
+- React entry is SSR-safe (no `window` / `document` during render) and ships with a `"use client"` directive for React Server Components / the Next.js App Router.
 - ESM + CommonJS builds with TypeScript types; Jest tests; pack smoke test; CI on Node 18 / 20 / 22.

@@ -129,7 +129,10 @@ export interface MapOptions {
   /** Fill for provinces without a value when `values` is set. @default `background` */
   noDataColor?: string;
 
-  /** Province(s) drawn as selected (with `selectedColor`, `aria-selected="true"`). */
+  /**
+   * Province(s) drawn as selected (with `selectedColor` and the `afg-selected`
+   * class; `aria-pressed="true"` when `keyboard` is on).
+   */
   selected?: ProvinceCode | readonly ProvinceCode[];
 
   /** Fill colour of selected provinces. @default "#3b82f6" */
@@ -157,8 +160,31 @@ export interface MapOptions {
    */
   idPrefix?: string;
 
-  /** Accessible title of the whole map (`<title>` + `aria-label`). @default "Map of Afghanistan" in `lang` */
+  /**
+   * Accessible title of the whole map (`<title>`, referenced by `aria-labelledby`).
+   * @default "Map of Afghanistan" in `lang`
+   */
   title?: string;
+
+  /**
+   * Accessible description of the map (`<desc>`, referenced by `aria-describedby`).
+   * @default "Interactive map of the 34 provinces of Afghanistan." in `lang`
+   */
+  description?: string;
+
+  /**
+   * Keyboard access. When `true`, every province is focusable
+   * (`tabindex="0"`, `role="button"`, `aria-label` with its name in `lang`,
+   * `aria-pressed` for the selection), shows a focus ring, and Enter / Space
+   * run the click handler of `mountMap` / `<AfghanistanMap />`. The `<svg>`
+   * gets `role="group"`. Set `false` for a static, non-interactive map: no
+   * tab stops and the `<svg>` is a single `role="img"`.
+   * @default true
+   */
+  keyboard?: boolean;
+
+  /** Colour of the keyboard focus ring. @default "#f59e0b" */
+  focusColor?: string;
 
   /** Extra class name(s) on the `<svg>` element. */
   className?: string;

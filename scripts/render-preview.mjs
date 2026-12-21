@@ -11,7 +11,7 @@ const palette = {
   "north-eastern": "#c7d2fe", western: "#fed7aa", southern: "#fecaca", "south-eastern": "#ddd6fe",
 };
 const fills = Object.fromEntries(PROVINCES.map((p) => [p.code, palette[p.region]]));
-const base = { fills, borders: "#475569", showLabels: true, capitals: true, background: "#ffffff" };
+const base = { fills, borders: "#475569", showLabels: true, capitals: true, background: "#ffffff", keyboard: false };
 
 const wrap = (svg) => svg.replace("<svg ", '<svg style="background:#ffffff" ');
 writeFileSync(new URL("../docs/preview.svg", import.meta.url), wrap(createMap(base)));

@@ -42,4 +42,52 @@ describe("<AfghanistanMap />", () => {
     expect(events).toEqual(["click:AF-HER", "leave:AF-KAB", "hover:AF-HER", "leave:AF-HER", "hover:AF-KAB"]);
     act(() => root.unmount());
   });
+
+  it("activates provinces and capitals with Enter / Space", () => {
+    const el = document.createElement("div");
+    document.body.appendChild(el);
+    const events: string[] = [];
+    const root = createRoot(el);
+    act(() => {
+      root.render(
+        <AfghanistanMap
+          lang="ps"
+          capitals
+          selected="AF-KAB"
+          onProvinceClick={(p, e) => events.push(`province:${p.code}:${e.type}`)}
+          onCapitalClick={(p, e) => events.push(`capital:${p.code}:${e.type}`)}
+        />,
+      );
+    });
+    const svg = el.querySelector("svg")!;
+    expect(svg.getAttribute("role")).toBe("group");
+    expect(document.getElementById(svg.getAttribute("aria-labelledby")!)?.textContent).toBe("د افغانستان نقشه");
+    const her = el.querySelector('path[data-code="AF-HER"]')!;
+    expect(her.getAttribute("tabindex")).toBe("0");
+    expect(her.getAttribute("role")).toBe("button");
+    expect(her.getAttribute("aria-label")).toBe("هرات");
+    expect(her.getAttribute("aria-pressed")).toBe("false");
+    expect(el.querySelector('path[data-code="AF-KAB"]')!.getAttribute("aria-pressed")).toBe("true");
+    const cap = el.querySelector('[data-capital][data-code="AF-BAL"]')!;
+    expect(cap.getAttribute("tabindex")).toBe("0");
+    let space: KeyboardEvent | undefined;
+    act(() => {
+      her.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+      space = new KeyboardEvent("keydown", { key: " ", bubbles: true, cancelable: true });
+      her.dispatchEvent(space);
+      her.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true }));
+      cap.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    });
+    expect(events).toEqual(["province:AF-HER:keydown", "province:AF-HER:keydown", "capital:AF-BAL:keydown"]);
+    expect(space!.defaultPrevented).toBe(true);
+    act(() => root.unmount());
+  });
+
+  it("keyboard={false} renders no tab stops; capitals need a handler to be focusable", () => {
+    const off = renderToStaticMarkup(<AfghanistanMap keyboard={false} onProvinceClick={() => {}} />);
+    expect(off).not.toContain("tabindex");
+    expect(off).toContain('role="img"');
+    const caps = renderToStaticMarkup(<AfghanistanMap capitals />);
+    expect(caps.match(/tabindex="0"/g)).toHaveLength(34);
+  });
 });

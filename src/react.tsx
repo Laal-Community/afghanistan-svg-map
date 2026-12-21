@@ -1,9 +1,12 @@
+"use client";
 /**
  * afghanistan-svg-map/react
  *
  * A React component that renders the map as real SVG elements (no
- * `dangerouslySetInnerHTML`), with typed click / hover callbacks.
- * React is an optional peer dependency (>= 16.8); hooks only.
+ * `dangerouslySetInnerHTML`), with typed click / hover / keyboard callbacks.
+ * React is an optional peer dependency (>= 16.8); hooks only. Rendering never
+ * touches `window` / `document`, so it is safe for SSR; the module is marked
+ * "use client" so React Server Components treat it as a client component.
  */
 import * as React from "react";
 import { getProvince } from "./data/index.js";
@@ -16,17 +19,30 @@ export type { Province, ProvinceCode, Lang } from "./data/provinces.js";
 
 /** Props of `<AfghanistanMap />`: every `createMap` option plus callbacks. */
 export interface AfghanistanMapProps extends MapOptions {
-  /** Called when a province is clicked. */
-  onProvinceClick?: (province: Province, event: React.MouseEvent<SVGPathElement>) => void;
+  /**
+   * Called when a province is clicked, or activated with Enter / Space while
+   * focused (when `keyboard` is on, the default).
+   */
+  onProvinceClick?: (
+    province: Province,
+    event: React.MouseEvent<SVGPathElement> | React.KeyboardEvent<SVGPathElement>,
+  ) => void;
   /** Called when the pointer enters a province. */
   onProvinceHover?: (province: Province, event: React.MouseEvent<SVGPathElement>) => void;
   /** Called when the pointer leaves a province. */
   onProvinceLeave?: (province: Province, event: React.MouseEvent<SVGPathElement>) => void;
-  /** Called when a capital marker is clicked. */
-  onCapitalClick?: (province: Province, event: React.MouseEvent<SVGGElement>) => void;
+  /**
+   * Called when a capital marker is clicked. With `keyboard` on, capital
+   * markers become focusable and Enter / Space call it too.
+   */
+  onCapitalClick?: (province: Province, event: React.MouseEvent<SVGGElement> | React.KeyboardEvent<SVGGElement>) => void;
   /** Inline style for the `<svg>` element. */
   style?: React.CSSProperties;
 }
+
+/** Enter or Space, ignoring auto-repeat. */
+const isActivationKey = (e: React.KeyboardEvent): boolean =>
+  (e.key === "Enter" || e.key === " " || e.key === "Spacebar") && !e.repeat;
 
 let fallbackCounter = 0;
 const useStableId = (): string => {
@@ -54,17 +70,25 @@ const useStableId = (): string => {
 export const AfghanistanMap = (props: AfghanistanMapProps): React.ReactElement => {
   const { onProvinceClick, onProvinceHover, onProvinceLeave, onCapitalClick, style, ...options } = props;
   const id = useStableId().replace(/[^a-zA-Z0-9_-]/g, "");
-  const m = buildMapModel(options, id);
+  const m = buildMapModel(options, id, { interactiveCapitals: Boolean(onCapitalClick) });
   const h = React.createElement;
   const dir = m.rtl ? "rtl" : undefined;
 
   const handler =
-    (cb: AfghanistanMapProps["onProvinceClick"]) =>
+    (cb: (province: Province, event: React.MouseEvent<SVGPathElement>) => void) =>
     (e: React.MouseEvent<SVGPathElement>) => {
-      if (!cb) return;
       const p = getProvince(e.currentTarget.getAttribute("data-code") ?? "");
       if (p) cb(p, e);
     };
+  const onProvinceKeyDown =
+    m.keyboard && onProvinceClick
+      ? (e: React.KeyboardEvent<SVGPathElement>) => {
+          if (!isActivationKey(e)) return;
+          e.preventDefault(); // keep Space from scrolling the page
+          const p = getProvince(e.currentTarget.getAttribute("data-code") ?? "");
+          if (p) onProvinceClick(p, e);
+        }
+      : undefined;
 
   return h(
     "svg",
@@ -75,12 +99,14 @@ export const AfghanistanMap = (props: AfghanistanMapProps): React.ReactElement =
       height: m.height,
       preserveAspectRatio: "xMidYMid meet",
       className: m.className,
-      role: "img",
-      "aria-label": m.title,
+      role: m.keyboard ? "group" : "img",
+      "aria-labelledby": m.titleId,
+      "aria-describedby": m.descId,
       lang: m.lang === "en" ? "en" : `${m.lang}-AF`,
       style,
     },
-    h("title", null, m.title),
+    h("title", { id: m.titleId }, m.title),
+    h("desc", { id: m.descId }, m.description),
     h("style", null, m.css),
     h(
       "g",
@@ -99,8 +125,12 @@ export const AfghanistanMap = (props: AfghanistanMapProps): React.ReactElement =
             "data-name-en": p.nameEn,
             "data-region": p.region,
             "data-value": p.value,
-            "aria-selected": p.selected ? true : undefined,
+            "aria-label": p.label,
+            tabIndex: m.keyboard ? 0 : undefined,
+            role: m.keyboard ? "button" : undefined,
+            "aria-pressed": m.keyboard ? p.selected : undefined,
             onClick: onProvinceClick ? handler(onProvinceClick) : undefined,
+            onKeyDown: onProvinceKeyDown,
             onMouseEnter: onProvinceHover ? handler(onProvinceHover) : undefined,
             onMouseLeave: onProvinceLeave ? handler(onProvinceLeave) : undefined,
           },
@@ -130,12 +160,24 @@ export const AfghanistanMap = (props: AfghanistanMapProps): React.ReactElement =
                   "data-code": c.code,
                   "data-name": c.name,
                   "data-capital": "true",
+                  tabIndex: c.focusable ? 0 : undefined,
+                  role: c.focusable ? "button" : undefined,
+                  "aria-label": c.focusable ? c.name : undefined,
                   onClick: onCapitalClick
                     ? (e: React.MouseEvent<SVGGElement>) => {
                         const p = getProvince(c.code);
                         if (p) onCapitalClick(p, e);
                       }
                     : undefined,
+                  onKeyDown:
+                    c.focusable && onCapitalClick
+                      ? (e: React.KeyboardEvent<SVGGElement>) => {
+                          if (!isActivationKey(e)) return;
+                          e.preventDefault();
+                          const p = getProvince(c.code);
+                          if (p) onCapitalClick(p, e);
+                        }
+                      : undefined,
                 },
                 h("title", null, c.name),
                 h("circle", { cx: c.x, cy: c.y, r: c.r, fill: c.color, stroke: "#ffffff", strokeWidth: 1.5 }),

@@ -1,4 +1,11 @@
-import { calculateViewportDimensions, DEFAULT_CAPITALS_STYLE, DEFAULT_COLOR_SCALE, DEFAULT_MAP_OPTIONS, MAP_TITLES } from "./config.js";
+import {
+  calculateViewportDimensions,
+  DEFAULT_CAPITALS_STYLE,
+  DEFAULT_COLOR_SCALE,
+  DEFAULT_MAP_OPTIONS,
+  MAP_DESCRIPTIONS,
+  MAP_TITLES,
+} from "./config.js";
 import { interpolateColor, safeCss } from "./color.js";
 import { GEOMETRY, VIEWBOX } from "./data/geometry.js";
 import { projectLonLat } from "./data/projection.js";
@@ -21,6 +28,8 @@ export interface ProvinceModel {
   selected: boolean;
   /** Tooltip text, or "" for none. */
   tooltip: string;
+  /** Accessible name (`aria-label`): the name in `lang`, plus the value if any. */
+  label: string;
   region: Province["region"];
 }
 
@@ -42,6 +51,8 @@ export interface CapitalModel {
   color: string;
   /** Position of the optional name label. */
   labelX: number;
+  /** Whether the marker is a keyboard-focusable button. */
+  focusable: boolean;
 }
 
 /** A custom marker. */
@@ -66,6 +77,13 @@ export interface MapModel {
   lang: Lang;
   rtl: boolean;
   title: string;
+  /** Id of the `<title>` element (for `aria-labelledby`). */
+  titleId: string;
+  description: string;
+  /** Id of the `<desc>` element (for `aria-describedby`). */
+  descId: string;
+  /** Provinces are focusable buttons operable with Enter / Space. */
+  keyboard: boolean;
   css: string;
   borders: string;
   borderWidth: number;
@@ -100,11 +118,20 @@ const makeColorer = (options: MapOptions) => {
   return (value: number) => interpolateColor(from, to, max === min ? 1 : (value - min) / (max - min));
 };
 
+/** Render-time settings that depend on the renderer, not on `MapOptions`. */
+export interface BuildModelContext {
+  /**
+   * A capital click handler is attached, so capital markers become
+   * keyboard-focusable buttons too (when `keyboard` is on).
+   */
+  interactiveCapitals?: boolean;
+}
+
 /**
  * Resolves options into a render model. `instanceId` makes the CSS class
- * unique per map so several maps can live on one page.
+ * (and the title / desc ids) unique per map so several maps can live on one page.
  */
-export const buildMapModel = (options: MapOptions = {}, instanceId = "1"): MapModel => {
+export const buildMapModel = (options: MapOptions = {}, instanceId = "1", context: BuildModelContext = {}): MapModel => {
   const o = { ...DEFAULT_MAP_OPTIONS, ...options };
   const lang: Lang = o.lang === "fa" || o.lang === "ps" ? o.lang : "en";
   const rtl = lang !== "en";
@@ -116,6 +143,7 @@ export const buildMapModel = (options: MapOptions = {}, instanceId = "1"): MapMo
   );
   const colorer = makeColorer(options);
   const idPrefix = String(o.idPrefix).replace(/[^a-zA-Z0-9_:.-]/g, "");
+  const keyboard = o.keyboard !== false;
 
   const provinces: ProvinceModel[] = PROVINCES.map((p) => {
     const raw = options.values?.[p.code];
@@ -141,6 +169,7 @@ export const buildMapModel = (options: MapOptions = {}, instanceId = "1"): MapMo
       ...(value === undefined ? {} : { value }),
       selected: isSelected,
       tooltip,
+      label: value === undefined ? name : `${name}: ${fmt(value)}`,
       region: p.region,
     };
   });
@@ -162,6 +191,7 @@ export const buildMapModel = (options: MapOptions = {}, instanceId = "1"): MapMo
           r: capR,
           color: safeCss(cap.color),
           labelX: Math.round((rtl ? x - capR - 2 : x + capR + 2) * 10) / 10,
+          focusable: keyboard && context.interactiveCapitals === true,
         };
       })
     : [];
@@ -195,6 +225,9 @@ export const buildMapModel = (options: MapOptions = {}, instanceId = "1"): MapMo
   const font = safeCss(
     options.fontFamily ?? (rtl ? "Vazirmatn, 'Noto Naskh Arabic', Tahoma, 'Segoe UI', sans-serif" : "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"),
   );
+  const focus = safeCss(o.focusColor);
+  const bw = Number.isFinite(o.borderWidth) && o.borderWidth >= 0 ? o.borderWidth : DEFAULT_MAP_OPTIONS.borderWidth;
+  const focusWidth = Math.round(Math.max(2.5, bw * 3) * 10) / 10;
   const labelSize = Number.isFinite(o.labelSize) && o.labelSize > 0 ? o.labelSize : DEFAULT_MAP_OPTIONS.labelSize;
   const css =
     `.${cls} .afg-province{transition:fill .2s ease;cursor:pointer}` +
@@ -202,7 +235,12 @@ export const buildMapModel = (options: MapOptions = {}, instanceId = "1"): MapMo
     `.${cls} .afg-label,.${cls} .afg-capital-name{font-family:${font};fill:${safeCss(o.labelColor)};paint-order:stroke;stroke:#ffffff;stroke-width:2.5px;stroke-linejoin:round;pointer-events:none;user-select:none}` +
     `.${cls} .afg-label{font-size:${labelSize}px;text-anchor:middle;dominant-baseline:central}` +
     `.${cls} .afg-capital-name{font-size:${Math.round(labelSize * 0.85 * 10) / 10}px;text-anchor:start;dominant-baseline:central}` +
-    `.${cls} .afg-capital,.${cls} .afg-marker{cursor:pointer}`;
+    `.${cls} .afg-capital,.${cls} .afg-marker{cursor:pointer}` +
+    (keyboard
+      ? `.${cls} .afg-province:focus,.${cls} .afg-capital:focus{outline:none}` +
+        `.${cls} .afg-province:focus-visible{fill:${safeCss(o.hoverColor)};stroke:${focus};stroke-width:${focusWidth}px}` +
+        `.${cls} .afg-capital:focus-visible circle{stroke:${focus};stroke-width:3px}`
+      : "");
 
   const dims = calculateViewportDimensions(o.size);
   return {
@@ -213,9 +251,13 @@ export const buildMapModel = (options: MapOptions = {}, instanceId = "1"): MapMo
     lang,
     rtl,
     title: options.title ?? MAP_TITLES[lang],
+    titleId: `${cls}-title`,
+    description: options.description ?? MAP_DESCRIPTIONS[lang],
+    descId: `${cls}-desc`,
+    keyboard,
     css,
     borders: safeCss(o.borders),
-    borderWidth: Number.isFinite(o.borderWidth) && o.borderWidth >= 0 ? o.borderWidth : DEFAULT_MAP_OPTIONS.borderWidth,
+    borderWidth: bw,
     provinces,
     labels,
     capitals,

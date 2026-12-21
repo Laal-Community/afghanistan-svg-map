@@ -16,13 +16,15 @@ import { getProvince } from "./data/index.js";
 
 export * from "./data/index.js";
 export { buildMapModel } from "./model.js";
-export type { CapitalModel, LabelModel, MapModel, MarkerModel, ProvinceModel } from "./model.js";
+export type { BuildModelContext, CapitalModel, LabelModel, MapModel, MarkerModel, ProvinceModel } from "./model.js";
 export {
   BASE_VIEWPORT_CONFIG,
   calculateViewportDimensions,
   DEFAULT_CAPITALS_STYLE,
   DEFAULT_COLOR_SCALE,
   DEFAULT_MAP_OPTIONS,
+  MAP_DESCRIPTIONS,
+  MAP_TITLES,
   SIZE_PRESETS,
 } from "./config.js";
 export { interpolateColor, parseHex } from "./color.js";
@@ -55,9 +57,11 @@ export const renderModel = (m: MapModel): string => {
   out.push(
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${m.viewBox}" width="${m.width}"` +
       (m.height ? ` height="${m.height}"` : "") +
-      ` preserveAspectRatio="xMidYMid meet" class="${escapeXml(m.className)}" role="img" aria-label="${escapeXml(m.title)}" lang="${xmlLang}">`,
+      ` preserveAspectRatio="xMidYMid meet" class="${escapeXml(m.className)}" role="${m.keyboard ? "group" : "img"}"` +
+      ` aria-labelledby="${m.titleId}" aria-describedby="${m.descId}" lang="${xmlLang}">`,
   );
-  out.push(`<title>${escapeXml(m.title)}</title>`);
+  out.push(`<title id="${m.titleId}">${escapeXml(m.title)}</title>`);
+  out.push(`<desc id="${m.descId}">${escapeXml(m.description)}</desc>`);
   out.push(`<style>${m.css}</style>`);
   out.push(`<g class="afg-provinces" stroke="${escapeXml(m.borders)}" stroke-width="${m.borderWidth}" stroke-linejoin="round">`);
   for (const p of m.provinces) {
@@ -65,7 +69,8 @@ export const renderModel = (m: MapModel): string => {
       `<path id="${escapeXml(p.id)}" class="afg-province${p.selected ? " afg-selected" : ""}" d="${p.d}" fill="${escapeXml(p.fill)}"` +
         ` data-code="${p.code}" data-name="${escapeXml(p.name)}" data-name-en="${escapeXml(p.nameEn)}" data-region="${p.region}"` +
         (p.value === undefined ? "" : ` data-value="${p.value}"`) +
-        (p.selected ? ` aria-selected="true"` : "") +
+        ` aria-label="${escapeXml(p.label)}"` +
+        (m.keyboard ? ` tabindex="0" role="button" aria-pressed="${p.selected}"` : "") +
         `>` +
         (p.tooltip ? `<title>${escapeXml(p.tooltip)}</title>` : "") +
         `</path>`,
@@ -84,7 +89,9 @@ export const renderModel = (m: MapModel): string => {
     for (const c of m.capitals) {
       const name = escapeXml(c.name);
       out.push(
-        `<g class="afg-capital map-capital" data-code="${c.code}" data-name="${name}" data-capital="true"><title>${name}</title>` +
+        `<g class="afg-capital map-capital" data-code="${c.code}" data-name="${name}" data-capital="true"` +
+          (c.focusable ? ` tabindex="0" role="button" aria-label="${name}"` : "") +
+          `><title>${name}</title>` +
           `<circle cx="${c.x}" cy="${c.y}" r="${c.r}" fill="${escapeXml(c.color)}" stroke="#ffffff" stroke-width="1.5"/></g>`,
       );
       if (m.capitalNames) {
@@ -139,12 +146,18 @@ export const createMap = (options: MapOptions = {}): string =>
 /** Event handler signature used by `mountMap`. */
 export type ProvinceEventHandler = (province: Province, event: Event, element: SVGPathElement) => void;
 
-/** Options for `mountMap`: everything `createMap` takes, plus event handlers. */
+/**
+ * Options for `mountMap`: everything `createMap` takes, plus event handlers.
+ * With `keyboard` on (the default), Enter / Space on a focused province call
+ * `onClick` (the event is then a `KeyboardEvent`), and capital markers become
+ * focusable when `onCapitalClick` is set.
+ */
 export interface MountOptions extends MapOptions {
+  /** Called when a province is clicked, or activated with Enter / Space. */
   onClick?: ProvinceEventHandler;
   onHover?: ProvinceEventHandler;
   onLeave?: ProvinceEventHandler;
-  /** Called when a capital marker is clicked. */
+  /** Called when a capital marker is clicked, or activated with Enter / Space. */
   onCapitalClick?: (province: Province, event: Event) => void;
 }
 
@@ -161,8 +174,9 @@ export interface MountedMap {
 }
 
 /**
- * Renders the map into a container element and wires click / hover handlers
- * with a single delegated listener per event type. Browser only.
+ * Renders the map into a container element and wires click / hover / keyboard
+ * handlers with a single delegated listener per event type. Keyboard focus
+ * stays on the same province across `update()`. Browser only.
  *
  * @example
  * const map = mountMap(document.getElementById("map")!, {
@@ -190,6 +204,26 @@ export const mountMap = (container: Element, options: MountOptions = {}): Mounte
     const hit = provinceFrom(e.target);
     if (hit) current.onClick?.(hit.province, e, hit.el);
   };
+  const onKeyDown = (e: Event) => {
+    if (current.keyboard === false) return;
+    const ke = e as KeyboardEvent;
+    if ((ke.key !== "Enter" && ke.key !== " " && ke.key !== "Spacebar") || ke.repeat) return;
+    const target = e.target as Element | null;
+    if (!target || !container.contains(target)) return;
+    if (target.hasAttribute("data-capital")) {
+      const p = getProvince(target.getAttribute("data-code") ?? "");
+      if (p && current.onCapitalClick) {
+        e.preventDefault();
+        current.onCapitalClick(p, e);
+      }
+      return;
+    }
+    const hit = provinceFrom(target);
+    if (hit && hit.el === target) {
+      e.preventDefault(); // keep Space from scrolling the page
+      current.onClick?.(hit.province, e, hit.el);
+    }
+  };
   const onOver = (e: Event) => {
     const hit = provinceFrom(e.target);
     if (!hit || hit.el === lastHovered) return;
@@ -211,13 +245,25 @@ export const mountMap = (container: Element, options: MountOptions = {}): Mounte
   };
 
   const render = () => {
-    container.innerHTML = createMap(current);
+    // Remember which province / capital had focus so keyboard users keep
+    // their place when a handler re-renders the map (e.g. to select it).
+    const active = container.ownerDocument?.activeElement ?? null;
+    let refocus: string | null = null;
+    if (active && active !== container && container.contains(active)) {
+      const code = active.getAttribute("data-code");
+      if (code) refocus = `${active.hasAttribute("data-capital") ? "[data-capital]" : "path"}[data-code="${code}"]`;
+    }
+    container.innerHTML = renderModel(
+      buildMapModel(current, String(++mapInstanceCounter), { interactiveCapitals: Boolean(current.onCapitalClick) }),
+    );
     lastHovered = null;
+    if (refocus) (container.querySelector(refocus) as SVGElement | null)?.focus?.();
   };
   render();
   container.addEventListener("click", onClick);
   container.addEventListener("mouseover", onOver);
   container.addEventListener("mouseout", onOut);
+  container.addEventListener("keydown", onKeyDown);
 
   return {
     get svg() {
@@ -234,6 +280,7 @@ export const mountMap = (container: Element, options: MountOptions = {}): Mounte
       container.removeEventListener("click", onClick);
       container.removeEventListener("mouseover", onOver);
       container.removeEventListener("mouseout", onOut);
+      container.removeEventListener("keydown", onKeyDown);
       container.innerHTML = "";
     },
   };

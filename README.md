@@ -21,6 +21,7 @@ Simple, lightweight, and interactive SVG map of **Afghanistan's 34 provinces** f
 - ⚡ **Zero dependencies**: one function returns an SVG string. Works with React, Next.js, Vue, Svelte, Angular or vanilla JS.
 - ⚛️ **React component** (`afghanistan-svg-map/react`) rendering real SVG elements with typed click / hover callbacks.
 - 🖱️ **Interactive**: hover colour, native tooltips, labels, `data-*` attributes for click handling, and a tiny `mountMap()` helper for vanilla JS.
+- ♿ **Keyboard accessible**: every province is a focusable button with its name in your language; Enter / Space select it, with a visible focus ring.
 - 📊 **Choropleth colouring**: pass `values` and a colour scale, or fixed `fills` per province.
 - 🏛️ **Capital markers** and **custom markers by longitude / latitude**.
 - 📦 **ESM + CommonJS**, full **TypeScript** types, tree-shakeable, ~21 KB of geometry.
@@ -58,10 +59,15 @@ container.innerHTML = createMap({
 });
 
 // Easy click handling via data attributes
-container.addEventListener("click", (e) => {
+const onSelect = (e) => {
   const path = e.target.closest("path[data-code]");
   if (!path) return;
-  console.log(`Clicked: ${path.dataset.name} (${path.dataset.code})`); // "Herat (AF-HER)"
+  console.log(`Selected: ${path.dataset.name} (${path.dataset.code})`); // "Herat (AF-HER)"
+};
+container.addEventListener("click", onSelect);
+// Provinces are focusable buttons: let keyboard users select them too
+container.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onSelect(e); }
 });
 ```
 
@@ -98,6 +104,8 @@ export default function App() {
 }
 ```
 
+The component renders on the server (it never touches `window` / `document`) and its module starts with `"use client"`, so in the Next.js App Router you can render it from a Server Component; pass event handlers from a Client Component. CI builds a Next.js app with it on every push.
+
 `createMap` also works with React through `dangerouslySetInnerHTML`, exactly like `svg-world-maps`:
 
 ```jsx
@@ -128,6 +136,18 @@ createMap({ lang: "ps", showLabels: true, capitals: { showNames: true } }); // P
 ```
 
 With `lang: "fa"` or `"ps"`, labels, tooltips and `data-name` use that language, text gets `direction="rtl"`, and the `<svg>` gets `lang="fa-AF"` / `"ps-AF"`. Labels default to a font stack with Arabic-script support (`Vazirmatn, Noto Naskh Arabic, Tahoma …`); set `fontFamily` to use your own. `data-name-en` always holds the English name.
+
+## ♿ Accessibility & keyboard
+
+By default (`keyboard: true`) every province is a keyboard-focusable button:
+
+- `tabindex="0"`, `role="button"` and an `aria-label` with the province name in `lang` (plus its value, e.g. `"Kabul: 5.2"`), and `aria-pressed` reflecting `selected`.
+- The `<svg>` is a `role="group"` labelled by its `<title>` and described by its `<desc>` (`title` / `description` options, localized by default).
+- A `:focus-visible` ring (`focusColor`, default `#f59e0b`) and the hover colour show which province has focus.
+- **Enter** and **Space** run `onClick` in `mountMap` and `onProvinceClick` in `<AfghanistanMap />` (the event is then a keyboard event). `mountMap` keeps focus on the province when your handler calls `update()`.
+- Capital markers join the tab order only when a capital handler (`onCapitalClick`) is set, so they don't double the number of tab stops.
+
+For a purely decorative or static map, pass `keyboard: false`: no tab stops, and the `<svg>` becomes a single `role="img"`.
 
 ## 🏛️ Capitals & custom markers
 
@@ -163,22 +183,25 @@ Returns a complete `<svg>` string. Every province is a `<path>` with `id` (ISO c
 | `colorScale` | `{ from?, to?, min?, max? } \| (value, province) => string` | `#dbeafe → #1e3a8a` | How values become colours |
 | `noDataColor` | `string` | `background` | Fill for provinces without a value |
 | `fills` | `Partial<Record<ProvinceCode, string>>` | — | Fixed fill per province |
-| `selected` | `ProvinceCode \| ProvinceCode[]` | — | Highlighted province(s), `aria-selected="true"` |
+| `selected` | `ProvinceCode \| ProvinceCode[]` | — | Highlighted province(s): `afg-selected` class and `aria-pressed="true"` |
 | `selectedColor` | `string` | `"#3b82f6"` | Fill of selected provinces |
 | `tooltip` | `(province, value, lang) => string` | — | Custom tooltip text (`""` hides it) |
 | `markers` | `{ lon, lat, label?, color?, radius?, id? }[]` | — | Custom markers |
 | `labelColor` / `labelSize` / `fontFamily` | `string` / `number` / `string` | `#333333` / `11` / system | Label styling |
 | `idPrefix` | `string` | `""` | Prefix for element ids when several maps share a page |
-| `title` | `string` | "Map of Afghanistan" (in `lang`) | Accessible name (`<title>`, `aria-label`) |
+| `title` | `string` | "Map of Afghanistan" (in `lang`) | Accessible name (`<title>`, via `aria-labelledby`) |
+| `description` | `string` | "Interactive map of the 34 provinces of Afghanistan." (in `lang`) | Accessible description (`<desc>`, via `aria-describedby`) |
+| `keyboard` | `boolean` | `true` | Focusable provinces operable with Enter / Space; `false` for a static `role="img"` map |
+| `focusColor` | `string` | `"#f59e0b"` | Colour of the keyboard focus ring |
 | `className` | `string` | — | Extra class on the `<svg>` |
 
 ### `mountMap(container, options & { onClick?, onHover?, onLeave?, onCapitalClick? })`
 
-Renders into `container` with delegated listeners. Returns `{ svg, update(options), getElement(code), destroy() }`.
+Renders into `container` with delegated listeners (click, hover and Enter / Space on a focused province or capital). Returns `{ svg, update(options), getElement(code), destroy() }`.
 
 ### `<AfghanistanMap />` — `afghanistan-svg-map/react`
 
-All `createMap` options as props, plus `onProvinceClick`, `onProvinceHover`, `onProvinceLeave`, `onCapitalClick` and `style`. React ≥ 16.8 (optional peer dependency).
+All `createMap` options as props, plus `onProvinceClick`, `onProvinceHover`, `onProvinceLeave`, `onCapitalClick` and `style`. `onProvinceClick` / `onCapitalClick` also fire on Enter / Space, so their event is a `MouseEvent` or a `KeyboardEvent`. React ≥ 16.8 (optional peer dependency); SSR-safe and marked `"use client"`.
 
 ### Data helpers (also in `afghanistan-svg-map/data`)
 
@@ -251,7 +274,12 @@ Spellings follow common Afghan usage; corrections from native speakers are very 
 npm install
 npm run build        # ESM (dist/esm) + CommonJS (dist/cjs) + types
 npm test             # build + Jest
+npm run test:coverage # Jest with coverage (thresholds enforced)
+npm run lint         # ESLint (typescript-eslint, react-hooks)
+npm run format       # Prettier (format:check in CI)
+npm run size         # size-limit budgets for each entry point
 npm run smoke        # pack, install and import the tarball like a consumer
+npm run ssr:next     # pack, build a Next.js app with it and check the server-rendered HTML
 npm run build:data   # regenerate src/data/geometry.ts from data/source/
 npm run preview      # write docs/preview.svg and docs/preview-fa.svg
 ```
