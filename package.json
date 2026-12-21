@@ -46,11 +46,13 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "npm run build && jest",
     "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage",
     "smoke": "node scripts/smoke-pack.mjs",
     "prepublishOnly": "npm test",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "size": "size-limit"
   },
   "keywords": [
     "afghanistan",
@@ -131,5 +133,34 @@
     "ts-jest": "^29.4.0",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.76.0"
-  }
+  },
+  "size-limit": [
+    {
+      "name": "main (ESM, everything)",
+      "path": "dist/esm/index.js",
+      "import": "*",
+      "limit": "15 kB"
+    },
+    {
+      "name": "main (ESM, createMap only)",
+      "path": "dist/esm/index.js",
+      "import": "{ createMap }",
+      "limit": "13.5 kB"
+    },
+    {
+      "name": "afghanistan-svg-map/data (ESM)",
+      "path": "dist/esm/data/index.js",
+      "import": "*",
+      "limit": "11 kB"
+    },
+    {
+      "name": "afghanistan-svg-map/react (ESM, react external)",
+      "path": "dist/esm/react.js",
+      "import": "{ AfghanistanMap }",
+      "ignore": [
+        "react"
+      ],
+      "limit": "14 kB"
+    }
+  ]
 }

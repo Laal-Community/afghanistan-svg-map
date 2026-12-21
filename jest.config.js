@@ -10,4 +10,11 @@ module.exports = {
   transform: {
     "^.+\\.tsx?$": ["ts-jest", { tsconfig: { jsx: "react-jsx", esModuleInterop: true, isolatedModules: true } }],
   },
+  // Coverage (npm run test:coverage). types.ts only holds type declarations.
+  collectCoverageFrom: ["src/**/*.{ts,tsx}", "!src/types.ts"],
+  coverageReporters: ["text", "text-summary", "json-summary", "lcov"],
+  // A little below the current numbers so CI catches real regressions.
+  coverageThreshold: {
+    global: { statements: 90, branches: 78, functions: 80, lines: 92 },
+  },
 };
