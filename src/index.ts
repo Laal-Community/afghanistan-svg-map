@@ -1,0 +1,242 @@
+/**
+ * afghanistan-svg-map
+ *
+ * Interactive SVG map of Afghanistan's 34 provinces.
+ *
+ * Map data: Natural Earth 1:10m admin-1 boundaries (public domain,
+ * https://www.naturalearthdata.com/), simplified and projected by
+ * scripts/build-data.mjs. Province names and capitals: Wikidata (CC0).
+ * Boundaries are approximate and for visualisation only.
+ */
+import { buildMapModel } from "./model.js";
+import type { MapModel } from "./model.js";
+import type { MapOptions } from "./types.js";
+import type { Province, ProvinceCode } from "./data/provinces.js";
+import { getProvince } from "./data/index.js";
+
+export * from "./data/index.js";
+export { buildMapModel } from "./model.js";
+export type { CapitalModel, LabelModel, MapModel, MarkerModel, ProvinceModel } from "./model.js";
+export {
+  BASE_VIEWPORT_CONFIG,
+  calculateViewportDimensions,
+  DEFAULT_CAPITALS_STYLE,
+  DEFAULT_COLOR_SCALE,
+  DEFAULT_MAP_OPTIONS,
+  SIZE_PRESETS,
+} from "./config.js";
+export { interpolateColor, parseHex } from "./color.js";
+export type {
+  CapitalsConfig,
+  CapitalsOption,
+  ColorScale,
+  MapMarker,
+  MapOptions,
+  MapSize,
+} from "./types.js";
+
+// Counter to ensure every map instance gets a unique CSS class
+let mapInstanceCounter = 0;
+
+/** Escapes special characters for safe inclusion in XML/SVG. */
+export const escapeXml = (unsafe: string): string =>
+  String(unsafe)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+
+/** Serialises a render model to an SVG string. */
+export const renderModel = (m: MapModel): string => {
+  const dir = m.rtl ? ` direction="rtl"` : "";
+  const xmlLang = m.lang === "en" ? "en" : `${m.lang}-AF`;
+  const out: string[] = [];
+  out.push(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${m.viewBox}" width="${m.width}"` +
+      (m.height ? ` height="${m.height}"` : "") +
+      ` preserveAspectRatio="xMidYMid meet" class="${escapeXml(m.className)}" role="img" aria-label="${escapeXml(m.title)}" lang="${xmlLang}">`,
+  );
+  out.push(`<title>${escapeXml(m.title)}</title>`);
+  out.push(`<style>${m.css}</style>`);
+  out.push(`<g class="afg-provinces" stroke="${escapeXml(m.borders)}" stroke-width="${m.borderWidth}" stroke-linejoin="round">`);
+  for (const p of m.provinces) {
+    out.push(
+      `<path id="${escapeXml(p.id)}" class="afg-province${p.selected ? " afg-selected" : ""}" d="${p.d}" fill="${escapeXml(p.fill)}"` +
+        ` data-code="${p.code}" data-name="${escapeXml(p.name)}" data-name-en="${escapeXml(p.nameEn)}" data-region="${p.region}"` +
+        (p.value === undefined ? "" : ` data-value="${p.value}"`) +
+        (p.selected ? ` aria-selected="true"` : "") +
+        `>` +
+        (p.tooltip ? `<title>${escapeXml(p.tooltip)}</title>` : "") +
+        `</path>`,
+    );
+  }
+  out.push(`</g>`);
+  if (m.labels.length) {
+    out.push(`<g class="afg-labels">`);
+    for (const l of m.labels) {
+      out.push(`<text class="afg-label" x="${l.x}" y="${l.y}" data-code="${l.code}"${dir}>${escapeXml(l.text)}</text>`);
+    }
+    out.push(`</g>`);
+  }
+  if (m.capitals.length) {
+    out.push(`<g class="afg-capitals">`);
+    for (const c of m.capitals) {
+      const name = escapeXml(c.name);
+      out.push(
+        `<g class="afg-capital map-capital" data-code="${c.code}" data-name="${name}" data-capital="true"><title>${name}</title>` +
+          `<circle cx="${c.x}" cy="${c.y}" r="${c.r}" fill="${escapeXml(c.color)}" stroke="#ffffff" stroke-width="1.5"/></g>`,
+      );
+      if (m.capitalNames) {
+        out.push(`<text class="afg-capital-name" x="${c.labelX}" y="${c.y}" data-code="${c.code}"${dir}>${name}</text>`);
+      }
+    }
+    out.push(`</g>`);
+  }
+  if (m.markers.length) {
+    out.push(`<g class="afg-markers">`);
+    for (const mk of m.markers) {
+      const label = mk.label === undefined ? "" : escapeXml(mk.label);
+      out.push(
+        `<circle class="afg-marker" cx="${mk.x}" cy="${mk.y}" r="${mk.r}" fill="${escapeXml(mk.color)}" stroke="#ffffff" stroke-width="1.5"` +
+          (mk.id === undefined ? "" : ` data-marker-id="${escapeXml(mk.id)}"`) +
+          (label ? ` data-name="${label}"><title>${label}</title></circle>` : `/>`),
+      );
+    }
+    out.push(`</g>`);
+  }
+  out.push(`</svg>`);
+  return out.join("");
+};
+
+/**
+ * Generates a fully-formed SVG string of Afghanistan's 34 provinces.
+ *
+ * @remarks
+ * - The returned string is safe to inject with `innerHTML` /
+ *   `dangerouslySetInnerHTML`. Every province `<path>` has `id` and
+ *   `data-code` (ISO 3166-2:AF, e.g. `AF-KAB`), `data-name` (in `lang`),
+ *   `data-name-en`, `data-region` and, when `values` is set, `data-value`,
+ *   so click handlers can read the selected province without extra wiring.
+ * - Capital markers expose `data-capital="true"` alongside `data-code` / `data-name`.
+ *
+ * @example
+ * // Basic map with tooltips
+ * const svg = createMap({ background: "#e6f3ff", borders: "#2c3e50" });
+ *
+ * @example
+ * // Choropleth with Dari labels
+ * const svg = createMap({
+ *   lang: "fa",
+ *   showLabels: true,
+ *   values: { "AF-KAB": 5.2, "AF-HER": 2.1, "AF-KAN": 1.4 },
+ *   colorScale: { from: "#fef3c7", to: "#b45309" },
+ * });
+ */
+export const createMap = (options: MapOptions = {}): string =>
+  renderModel(buildMapModel(options, String(++mapInstanceCounter)));
+
+/** Event handler signature used by `mountMap`. */
+export type ProvinceEventHandler = (province: Province, event: Event, element: SVGPathElement) => void;
+
+/** Options for `mountMap`: everything `createMap` takes, plus event handlers. */
+export interface MountOptions extends MapOptions {
+  onClick?: ProvinceEventHandler;
+  onHover?: ProvinceEventHandler;
+  onLeave?: ProvinceEventHandler;
+  /** Called when a capital marker is clicked. */
+  onCapitalClick?: (province: Province, event: Event) => void;
+}
+
+/** A map mounted into the DOM by `mountMap`. */
+export interface MountedMap {
+  /** The `<svg>` element. */
+  readonly svg: SVGSVGElement | null;
+  /** Re-renders with new options merged over the current ones. */
+  update(options: MountOptions): void;
+  /** Returns the `<path>` element of a province. */
+  getElement(code: ProvinceCode): SVGPathElement | null;
+  /** Removes the map and its listeners. */
+  destroy(): void;
+}
+
+/**
+ * Renders the map into a container element and wires click / hover handlers
+ * with a single delegated listener per event type. Browser only.
+ *
+ * @example
+ * const map = mountMap(document.getElementById("map")!, {
+ *   showLabels: true,
+ *   onClick: (p) => map.update({ selected: p.code }),
+ * });
+ */
+export const mountMap = (container: Element, options: MountOptions = {}): MountedMap => {
+  let current: MountOptions = { ...options };
+  let lastHovered: SVGPathElement | null = null;
+
+  const provinceFrom = (target: EventTarget | null) => {
+    const el = (target as Element | null)?.closest?.("path[data-code]") as SVGPathElement | null;
+    const province = el ? getProvince(el.getAttribute("data-code") ?? "") : undefined;
+    return el && province && container.contains(el) ? { el, province } : undefined;
+  };
+
+  const onClick = (e: Event) => {
+    const cap = (e.target as Element | null)?.closest?.("[data-capital]");
+    if (cap && current.onCapitalClick) {
+      const p = getProvince(cap.getAttribute("data-code") ?? "");
+      if (p) current.onCapitalClick(p, e);
+      return;
+    }
+    const hit = provinceFrom(e.target);
+    if (hit) current.onClick?.(hit.province, e, hit.el);
+  };
+  const onOver = (e: Event) => {
+    const hit = provinceFrom(e.target);
+    if (!hit || hit.el === lastHovered) return;
+    if (lastHovered) {
+      const prev = getProvince(lastHovered.getAttribute("data-code") ?? "");
+      if (prev) current.onLeave?.(prev, e, lastHovered);
+    }
+    lastHovered = hit.el;
+    current.onHover?.(hit.province, e, hit.el);
+  };
+  const onOut = (e: Event) => {
+    const related = (e as MouseEvent).relatedTarget as Node | null;
+    if (!lastHovered || (related && lastHovered.contains(related))) return;
+    if (related && provinceFrom(related)) return; // onOver handles the switch
+    const prev = getProvince(lastHovered.getAttribute("data-code") ?? "");
+    const el = lastHovered;
+    lastHovered = null;
+    if (prev) current.onLeave?.(prev, e, el);
+  };
+
+  const render = () => {
+    container.innerHTML = createMap(current);
+    lastHovered = null;
+  };
+  render();
+  container.addEventListener("click", onClick);
+  container.addEventListener("mouseover", onOver);
+  container.addEventListener("mouseout", onOut);
+
+  return {
+    get svg() {
+      return container.querySelector("svg");
+    },
+    update(next) {
+      current = { ...current, ...next };
+      render();
+    },
+    getElement(code) {
+      return container.querySelector(`path[data-code="${code}"]`) as SVGPathElement | null;
+    },
+    destroy() {
+      container.removeEventListener("click", onClick);
+      container.removeEventListener("mouseover", onOver);
+      container.removeEventListener("mouseout", onOut);
+      container.innerHTML = "";
+    },
+  };
+};
+
+export default createMap;

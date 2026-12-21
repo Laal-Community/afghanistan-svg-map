@@ -1,0 +1,123 @@
+{
+  "name": "afghanistan-svg-map",
+  "version": "1.0.0",
+  "description": "Interactive SVG map of Afghanistan's 34 provinces (ISO 3166-2:AF) for JavaScript/TypeScript and React. Tooltips, labels, click handling, choropleth colouring, capital markers, Dari/Pashto/English names with RTL support, zero dependencies.",
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/cjs/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/esm/index.d.ts",
+        "default": "./dist/esm/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/index.d.ts",
+        "default": "./dist/cjs/index.js"
+      }
+    },
+    "./data": {
+      "import": {
+        "types": "./dist/esm/data/index.d.ts",
+        "default": "./dist/esm/data/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/data/index.d.ts",
+        "default": "./dist/cjs/data/index.js"
+      }
+    },
+    "./react": {
+      "import": {
+        "types": "./dist/esm/react.d.ts",
+        "default": "./dist/esm/react.js"
+      },
+      "require": {
+        "types": "./dist/cjs/react.d.ts",
+        "default": "./dist/cjs/react.js"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "sideEffects": false,
+  "scripts": {
+    "build": "node scripts/clean.mjs && tsc -p tsconfig.json && tsc -p tsconfig.cjs.json && node scripts/postbuild.mjs",
+    "build:data": "node scripts/build-data.mjs",
+    "preview": "node scripts/render-preview.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && jest",
+    "test:watch": "jest --watch",
+    "smoke": "node scripts/smoke-pack.mjs",
+    "prepublishOnly": "npm test"
+  },
+  "keywords": [
+    "afghanistan",
+    "afghanistan-map",
+    "svg",
+    "svg-map",
+    "map",
+    "provinces",
+    "iso-3166-2",
+    "choropleth",
+    "interactive-map",
+    "react",
+    "react-map",
+    "typescript",
+    "dari",
+    "pashto",
+    "persian",
+    "rtl",
+    "data-visualization",
+    "vector-map",
+    "kabul",
+    "herat",
+    "kandahar"
+  ],
+  "author": {
+    "name": "Homayoun Mohammadi",
+    "email": "homayoun763@gmail.com",
+    "url": "https://github.com/homayounmmdy"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/homayounmmdy/afghanistan-svg-map.git"
+  },
+  "bugs": {
+    "url": "https://github.com/homayounmmdy/afghanistan-svg-map/issues"
+  },
+  "homepage": "https://github.com/homayounmmdy/afghanistan-svg-map#readme",
+  "files": [
+    "dist",
+    "CHANGELOG.md",
+    "README.md",
+    "README.fa.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "peerDependencies": {
+    "react": ">=16.8.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/jest": "^30.0.0",
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "jest": "^30.0.0",
+    "jest-environment-jsdom": "^30.0.0",
+    "mapshaper": "^0.6.121",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "ts-jest": "^29.4.0",
+    "typescript": "^5.9.3"
+  }
+}

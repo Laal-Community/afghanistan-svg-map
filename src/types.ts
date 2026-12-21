@@ -1,0 +1,165 @@
+import type { Lang, Province, ProvinceCode } from "./data/provinces.js";
+
+/**
+ * Represents the possible size values for map rendering.
+ *
+ * Can be a predefined string preset (`'xs'` through `'4xl'`) or a custom numeric scale factor.
+ * - A value of `1` = original size (100%, 1000 px wide)
+ * - Values `< 1` = smaller (e.g., `0.5` = half size)
+ * - Values `> 1` = larger (e.g., `2` = double size)
+ * - `"responsive"` = `width="100%"` with no fixed height (scales to its container)
+ */
+export type MapSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "4xl" | "responsive" | number;
+
+/**
+ * Visual style for capital markers.
+ *
+ * @remarks
+ * Every field is optional. When omitted, the value falls back to
+ * `DEFAULT_CAPITALS_STYLE`, so `capitals: {}` renders with full defaults.
+ */
+export interface CapitalsConfig {
+  /** Fill color of the capital marker. @default "#2563eb" */
+  color?: string;
+  /** Marker radius in viewBox units. @default 4 */
+  radius?: number;
+  /** Also print the capital's name next to the marker. @default false */
+  showNames?: boolean;
+}
+
+/**
+ * Public option for the capitals feature.
+ *
+ * - `false` / omitted → no capitals rendered
+ * - `true`            → render with default style
+ * - `CapitalsConfig`  → render with overrides
+ */
+export type CapitalsOption = boolean | CapitalsConfig;
+
+/**
+ * A linear colour scale for choropleth maps.
+ * Values are mapped from `min`…`max` onto `from`…`to` (hex colours).
+ */
+export interface ColorScale {
+  /** Colour for the lowest value (hex, `#rgb` or `#rrggbb`). @default "#dbeafe" */
+  from?: string;
+  /** Colour for the highest value (hex, `#rgb` or `#rrggbb`). @default "#1e3a8a" */
+  to?: string;
+  /** Value mapped to `from`. @default the smallest value in `values` */
+  min?: number;
+  /** Value mapped to `to`. @default the largest value in `values` */
+  max?: number;
+}
+
+/** A custom marker placed by longitude / latitude. */
+export interface MapMarker {
+  /** WGS84 longitude in degrees. */
+  lon: number;
+  /** WGS84 latitude in degrees. */
+  lat: number;
+  /** Tooltip / label text. */
+  label?: string;
+  /** Fill colour. @default "#dc2626" */
+  color?: string;
+  /** Radius in viewBox units. @default 5 */
+  radius?: number;
+  /** Optional id, exposed as `data-marker-id`. */
+  id?: string;
+}
+
+/**
+ * Configuration options for map styling and behaviour.
+ * The first block mirrors `svg-world-maps`; the rest is specific to this map.
+ */
+export interface MapOptions {
+  /** Fill colour for provinces (supports any valid CSS color). @default "#f0f0f0" */
+  background?: string;
+
+  /** Border colour for province boundaries. @default "#333333" */
+  borders?: string;
+
+  /** Border width in viewBox units. @default 0.8 */
+  borderWidth?: number;
+
+  /**
+   * Controls the rendered size of the map: a preset (`'xs'` 0.25x … `'4xl'` 3x,
+   * default `'lg'` = 1000 px wide), a numeric scale factor, or `'responsive'`.
+   * @default "lg"
+   */
+  size?: MapSize;
+
+  /** Fill colour applied to a province while hovered. @default "#d0e0ff" */
+  hoverColor?: string;
+
+  /** Whether to show static text labels (province names). @default false */
+  showLabels?: boolean;
+
+  /**
+   * Whether to show a native tooltip (`<title>`) when hovering a province.
+   * @default true
+   */
+  showTooltip?: boolean;
+
+  /** Renders capital-city markers. @default false */
+  capitals?: CapitalsOption;
+
+  // ── Afghanistan-specific ──────────────────────────────────────────────────
+
+  /**
+   * Language for labels, tooltips and `data-name`:
+   * `"en"` English, `"fa"` Dari, `"ps"` Pashto. Dari and Pashto set
+   * `direction="rtl"` on the text so it shapes correctly.
+   * @default "en"
+   */
+  lang?: Lang;
+
+  /** Fixed fill colours per province, e.g. `{ "AF-KAB": "#f97316" }`. Wins over `values`. */
+  fills?: Partial<Record<ProvinceCode, string>>;
+
+  /** Numeric values per province for a choropleth map. Exposed as `data-value`. */
+  values?: Partial<Record<ProvinceCode, number>>;
+
+  /**
+   * How `values` become colours: a linear `ColorScale`, or a function that
+   * returns any CSS colour.
+   * @default { from: "#dbeafe", to: "#1e3a8a" }
+   */
+  colorScale?: ColorScale | ((value: number, province: Province) => string);
+
+  /** Fill for provinces without a value when `values` is set. @default `background` */
+  noDataColor?: string;
+
+  /** Province(s) drawn as selected (with `selectedColor`, `aria-selected="true"`). */
+  selected?: ProvinceCode | readonly ProvinceCode[];
+
+  /** Fill colour of selected provinces. @default "#3b82f6" */
+  selectedColor?: string;
+
+  /** Label text colour. @default "#333333" */
+  labelColor?: string;
+
+  /** Label font size in viewBox units. @default 11 */
+  labelSize?: number;
+
+  /** Font family for labels; set a font with Arabic-script support for `fa` / `ps`. */
+  fontFamily?: string;
+
+  /** Custom tooltip text. Return an empty string to hide the tooltip for that province. */
+  tooltip?: (province: Province, value: number | undefined, lang: Lang) => string;
+
+  /** Extra markers placed by longitude / latitude. */
+  markers?: readonly MapMarker[];
+
+  /**
+   * Prefix for province element ids. Ids are the ISO codes (`AF-KAB`) by
+   * default; set a prefix when rendering several maps on one page.
+   * @default ""
+   */
+  idPrefix?: string;
+
+  /** Accessible title of the whole map (`<title>` + `aria-label`). @default "Map of Afghanistan" in `lang` */
+  title?: string;
+
+  /** Extra class name(s) on the `<svg>` element. */
+  className?: string;
+}
