@@ -48,6 +48,7 @@
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
     "smoke": "node scripts/smoke-pack.mjs",
+    "ssr:next": "node scripts/ssr-next.mjs",
     "prepublishOnly": "npm test",
     "lint": "eslint .",
     "format": "prettier --write .",

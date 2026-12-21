@@ -1,0 +1,16 @@
+{
+  "name": "afghanistan-svg-map-nextjs-example",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Next.js App Router example and SSR check for afghanistan-svg-map. Run from the repo root: npm run ssr:next",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
+  "dependencies": {
+    "next": "^16.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  }
+}
