@@ -15,6 +15,9 @@
 - بدون وابستگی؛ با React، Next.js، Vue، Svelte، Angular یا JavaScript ساده کار می‌کند.
 - کامپوننت React در `afghanistan-svg-map/react`.
 - رنگ‌آمیزی بر اساس داده (نقشهٔ موضوعی)، نشانگر مراکز ولایات و نشانگرهای دلخواه با طول و عرض جغرافیایی.
+- **راهنمای رنگ (Legend)** داخل خود SVG، با چیدمان راست‌به‌چپ برای دری و پشتو.
+- **بزرگ‌نمایی و جابه‌جایی** با چرخ ماوس، کشیدن، دو انگشت، صفحه‌کلید و دکمه‌های روی نقشه؛ `zoomTo("AF-KAB")` هر ولایت را در قاب می‌آورد.
+- **خروجی PNG و SVG** با یک تابع.
 - قابل استفاده با **صفحه‌کلید**: هر ولایت یک دکمهٔ قابل فوکوس با نام آن به زبان انتخاب‌شده است و با Enter یا Space انتخاب می‌شود.
 - خروجی ESM و CommonJS با تایپ‌های کامل TypeScript.
 
@@ -63,6 +66,31 @@ import { AfghanistanMap } from "afghanistan-svg-map/react";
 </div>
 
 کامپوننت React در سرور (SSR) هم رندر می‌شود و با `"use client"` علامت‌گذاری شده است، پس در App Router نکست‌جی‌اس می‌توانید آن را در یک Server Component رندر کنید.
+
+## راهنمای رنگ، بزرگ‌نمایی و خروجی
+
+<div dir="ltr">
+
+```javascript
+import { mountMap, downloadMap } from "afghanistan-svg-map";
+
+const map = mountMap(document.getElementById("map"), {
+  lang: "fa",
+  values: { "AF-KAB": 5.2, "AF-HER": 2.1, "AF-KAN": 1.4 },
+  legend: { title: "جمعیت (میلیون)" }, // یا legend: { steps: 4 }
+  zoom: true,
+  onClick: (p) => map.zoom.zoomTo(p.code),
+});
+
+await downloadMap(map.svg, { format: "png", background: "#ffffff" });
+```
+
+</div>
+
+- در دری و پشتو، کم‌ترین مقدار در سمت راست نوار رنگ است و ولایاتِ بدون داده با «بدون داده» / «معلومات نشته» نشان داده می‌شوند.
+- کلیدهای `+` و `−` بزرگ‌نمایی می‌کنند، `0` نما را بازنشانی می‌کند و کلیدهای جهت نقشه را جابه‌جا می‌کنند. کشیدن نقشه هرگز ولایت زیر نشانگر را انتخاب نمی‌کند.
+- در React: `<AfghanistanMap zoom zoomRef={zoomRef} svgRef={svgRef} />`.
+- فونت‌ها در PNG جاسازی نمی‌شوند؛ پیش از خروجی گرفتن، فونت دری/پشتو (مثلاً وزیرمتن) را در صفحه بارگذاری کنید.
 
 ## دسترس‌پذیری و صفحه‌کلید
 

@@ -8,15 +8,28 @@
  * scripts/build-data.mjs. Province names and capitals: Wikidata (CC0).
  * Boundaries are approximate and for visualisation only.
  */
-import { buildMapModel } from "./model.js";
+import { buildMapModel, zoomIconPath } from "./model.js";
 import type { MapModel } from "./model.js";
 import type { MapOptions } from "./types.js";
 import type { Province, ProvinceCode } from "./data/provinces.js";
 import { getProvince } from "./data/index.js";
+import { attachZoom } from "./zoom.js";
+import type { ZoomController } from "./zoom.js";
 
 export * from "./data/index.js";
 export { buildMapModel } from "./model.js";
-export type { BuildModelContext, CapitalModel, LabelModel, MapModel, MarkerModel, ProvinceModel } from "./model.js";
+export type {
+  BuildModelContext,
+  CapitalModel,
+  LabelModel,
+  LegendModel,
+  LegendSwatchModel,
+  MapModel,
+  MarkerModel,
+  ProvinceModel,
+  ZoomButtonModel,
+  ZoomModel,
+} from "./model.js";
 export {
   BASE_VIEWPORT_CONFIG,
   calculateViewportDimensions,
@@ -28,7 +41,24 @@ export {
   SIZE_PRESETS,
 } from "./config.js";
 export { interpolateColor, parseHex } from "./color.js";
-export type { CapitalsConfig, CapitalsOption, ColorScale, MapMarker, MapOptions, MapSize } from "./types.js";
+export { getProvinceBBox, pathBBox } from "./bbox.js";
+export type { BBox } from "./bbox.js";
+export { attachZoom } from "./zoom.js";
+export type { AttachZoomOptions, ZoomController, ZoomView } from "./zoom.js";
+export { downloadMap, exportPNG, exportSVG } from "./export.js";
+export type { DownloadOptions, ExportPNGOptions, ExportSVGOptions } from "./export.js";
+export type {
+  CapitalsConfig,
+  CapitalsOption,
+  ColorScale,
+  LegendItem,
+  LegendOptions,
+  LegendPosition,
+  MapMarker,
+  MapOptions,
+  MapSize,
+  ZoomOptions,
+} from "./types.js";
 
 // Counter to ensure every map instance gets a unique CSS class
 let mapInstanceCounter = 0;
@@ -41,6 +71,34 @@ export const escapeXml = (unsafe: string): string =>
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&apos;");
+
+const renderLegend = (m: MapModel): string => {
+  const l = m.legend!;
+  const dir = l.rtl ? ` direction="rtl"` : "";
+  const out: string[] = [`<g class="afg-legend">`];
+  out.push(
+    `<rect class="afg-legend-bg" x="${l.x}" y="${l.y}" width="${l.width}" height="${l.height}" rx="6" fill="#ffffff" fill-opacity="0.9" stroke="#e2e8f0"/>`,
+  );
+  if (l.title) {
+    out.push(`<text class="afg-legend-title" x="${l.titleX}" y="${l.titleY}"${dir}>${escapeXml(l.title)}</text>`);
+  }
+  const g = l.gradient;
+  if (g) {
+    out.push(
+      `<rect class="afg-legend-bar" x="${g.x}" y="${g.y}" width="${g.width}" height="${g.height}" rx="2" fill="url(#${g.id})"/>`,
+      `<text x="${g.x}" y="${g.labelY}" text-anchor="start">${escapeXml(g.leftLabel)}</text>`,
+      `<text x="${g.x + g.width}" y="${g.labelY}" text-anchor="end">${escapeXml(g.rightLabel)}</text>`,
+    );
+  }
+  for (const s of l.swatches) {
+    out.push(
+      `<rect class="afg-legend-swatch" x="${s.x}" y="${s.y}" width="${s.size}" height="${s.size}" rx="3" fill="${escapeXml(s.color)}" stroke="#94a3b8" stroke-width="0.5"/>`,
+      `<text x="${s.labelX}" y="${s.labelY}"${dir}>${escapeXml(s.label)}</text>`,
+    );
+  }
+  out.push(`</g>`);
+  return out.join("");
+};
 
 /** Serialises a render model to an SVG string. */
 export const renderModel = (m: MapModel): string => {
@@ -56,6 +114,15 @@ export const renderModel = (m: MapModel): string => {
   out.push(`<title id="${m.titleId}">${escapeXml(m.title)}</title>`);
   out.push(`<desc id="${m.descId}">${escapeXml(m.description)}</desc>`);
   out.push(`<style>${m.css}</style>`);
+  if (m.legend?.gradient) {
+    const g = m.legend.gradient;
+    out.push(
+      `<defs><linearGradient id="${g.id}" x1="0" y1="0" x2="1" y2="0">` +
+        `<stop offset="0" stop-color="${escapeXml(g.left)}"/><stop offset="1" stop-color="${escapeXml(g.right)}"/>` +
+        `</linearGradient></defs>`,
+    );
+  }
+  out.push(`<g class="afg-viewport">`);
   out.push(
     `<g class="afg-provinces" stroke="${escapeXml(m.borders)}" stroke-width="${m.borderWidth}" stroke-linejoin="round">`,
   );
@@ -109,6 +176,19 @@ export const renderModel = (m: MapModel): string => {
     }
     out.push(`</g>`);
   }
+  out.push(`</g>`); // .afg-viewport
+  if (m.legend) out.push(renderLegend(m));
+  if (m.zoom?.buttons.length) {
+    out.push(`<g class="afg-zoom-controls">`);
+    for (const b of m.zoom.buttons) {
+      const label = escapeXml(b.label);
+      out.push(
+        `<g class="afg-zoom-btn" data-zoom="${b.action}" role="button" tabindex="0" aria-label="${label}"><title>${label}</title>` +
+          `<rect x="${b.x}" y="${b.y}" width="${b.size}" height="${b.size}" rx="6"/><path d="${zoomIconPath(b)}"/></g>`,
+      );
+    }
+    out.push(`</g>`);
+  }
   out.push(`</svg>`);
   return out.join("");
 };
@@ -156,6 +236,8 @@ export interface MountOptions extends MapOptions {
   onLeave?: ProvinceEventHandler;
   /** Called when a capital marker is clicked, or activated with Enter / Space. */
   onCapitalClick?: (province: Province, event: Event) => void;
+  /** Called whenever the zoom / pan changes (with `zoom` on). */
+  onZoom?: (view: { k: number; x: number; y: number }) => void;
 }
 
 /** A map mounted into the DOM by `mountMap`. */
@@ -166,6 +248,8 @@ export interface MountedMap {
   update(options: MountOptions): void;
   /** Returns the `<path>` element of a province. */
   getElement(code: ProvinceCode): SVGPathElement | null;
+  /** Zoom controls (`zoomIn`, `zoomOut`, `reset`, `zoomTo`…), or `null` when `zoom` is off. */
+  readonly zoom: ZoomController | null;
   /** Removes the map and its listeners. */
   destroy(): void;
 }
@@ -184,6 +268,7 @@ export interface MountedMap {
 export const mountMap = (container: Element, options: MountOptions = {}): MountedMap => {
   let current: MountOptions = { ...options };
   let lastHovered: SVGPathElement | null = null;
+  let zoomCtl: ZoomController | null = null;
 
   const provinceFrom = (target: EventTarget | null) => {
     const el = (target as Element | null)?.closest?.("path[data-code]") as SVGPathElement | null;
@@ -254,6 +339,18 @@ export const mountMap = (container: Element, options: MountOptions = {}): Mounte
       buildMapModel(current, String(++mapInstanceCounter), { interactiveCapitals: Boolean(current.onCapitalClick) }),
     );
     lastHovered = null;
+    // Keep the zoom / pan across re-renders.
+    const view = zoomCtl?.getView();
+    zoomCtl?.destroy();
+    zoomCtl = null;
+    const svg = container.querySelector("svg");
+    if (current.zoom && svg) {
+      zoomCtl = attachZoom(
+        svg,
+        { ...(current.zoom === true ? {} : current.zoom), ...(current.onZoom ? { onZoom: current.onZoom } : {}) },
+        view,
+      );
+    }
     if (refocus) (container.querySelector(refocus) as SVGElement | null)?.focus?.();
   };
   render();
@@ -270,10 +367,15 @@ export const mountMap = (container: Element, options: MountOptions = {}): Mounte
       current = { ...current, ...next };
       render();
     },
+    get zoom() {
+      return zoomCtl;
+    },
     getElement(code) {
       return container.querySelector(`path[data-code="${code}"]`) as SVGPathElement | null;
     },
     destroy() {
+      zoomCtl?.destroy();
+      zoomCtl = null;
       container.removeEventListener("click", onClick);
       container.removeEventListener("mouseover", onOver);
       container.removeEventListener("mouseout", onOut);

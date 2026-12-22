@@ -91,3 +91,49 @@ describe("<AfghanistanMap />", () => {
     expect(caps.match(/tabindex="0"/g)).toHaveLength(34);
   });
 });
+
+describe("<AfghanistanMap /> legend, zoom and refs", () => {
+  it("renders the legend and zoom buttons on the server", () => {
+    const html = renderToStaticMarkup(
+      <AfghanistanMap values={{ "AF-KAB": 2, "AF-HER": 1 }} legend={{ title: "T", steps: 2 }} zoom />,
+    );
+    expect(html).toContain('class="afg-legend"');
+    expect(html).toContain('class="afg-zoom-controls"');
+    const grad = renderToStaticMarkup(<AfghanistanMap values={{ "AF-KAB": 2 }} legend lang="fa" />);
+    expect(grad).toContain("<linearGradient");
+  });
+
+  it("attaches zoom after mount and hands out the controller and the svg", () => {
+    const el = document.createElement("div");
+    document.body.appendChild(el);
+    const zoomRef = { current: null as import("../src/react").ZoomController | null };
+    let svg: SVGSVGElement | null = null;
+    const views: number[] = [];
+    const root = createRoot(el);
+    act(() => {
+      root.render(<AfghanistanMap zoom zoomRef={zoomRef} svgRef={(s) => (svg = s)} onZoom={(v) => views.push(v.k)} />);
+    });
+    expect(svg).not.toBeNull();
+    expect(zoomRef.current).not.toBeNull();
+    act(() => zoomRef.current!.zoomTo("AF-KAB"));
+    const k = zoomRef.current!.getView().k;
+    expect(k).toBeGreaterThan(1);
+    // a re-render with the same zoom options keeps the view
+    act(() => {
+      root.render(<AfghanistanMap zoom zoomRef={zoomRef} selected="AF-KAB" />);
+    });
+    expect(zoomRef.current!.getView().k).toBe(k);
+    // new zoom options re-attach, keeping the view
+    let ctl: unknown = null;
+    act(() => {
+      root.render(<AfghanistanMap zoom={{ max: 20 }} zoomRef={(z) => (ctl = z)} />);
+    });
+    expect(ctl).not.toBeNull();
+    act(() => {
+      root.render(<AfghanistanMap zoomRef={zoomRef} />);
+    });
+    expect(zoomRef.current).toBeNull();
+    expect(views.length).toBeGreaterThan(0);
+    act(() => root.unmount());
+  });
+});

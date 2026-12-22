@@ -67,6 +67,59 @@ export interface MapMarker {
   id?: string;
 }
 
+/** Where the legend sits inside the map. */
+export type LegendPosition = "top-left" | "top-right" | "bottom-left" | "bottom-right";
+
+/** One row of a categorical legend. */
+export interface LegendItem {
+  /** Swatch colour (any CSS colour). */
+  color: string;
+  /** Text next to the swatch. */
+  label: string;
+}
+
+/**
+ * Legend for a choropleth map.
+ *
+ * - With `values` and a linear `colorScale`, the legend is a gradient bar
+ *   from the lowest to the highest value (or `steps` equal-width classes).
+ * - With your own `items`, it lists those swatches (for `fills` or a function
+ *   `colorScale`).
+ */
+export interface LegendOptions {
+  /** Heading above the legend, e.g. "Population (millions)". */
+  title?: string;
+  /** Corner of the map the legend sits in. @default "bottom-right" */
+  position?: LegendPosition;
+  /**
+   * Split the value range into this many equal classes shown as swatches
+   * instead of a continuous gradient (2–10).
+   */
+  steps?: number;
+  /** Categorical rows; replaces the automatic gradient / steps. */
+  items?: readonly LegendItem[];
+  /** Formats the numbers printed on the legend. @default up to 2 decimals */
+  format?: (value: number) => string;
+  /** Add a swatch for provinces without a value. @default true when some are missing */
+  noData?: boolean | string;
+}
+
+/** Zoom and pan behaviour (browser only: `mountMap` and the React component). */
+export interface ZoomOptions {
+  /** Smallest zoom factor. @default 1 */
+  min?: number;
+  /** Largest zoom factor. @default 8 */
+  max?: number;
+  /** Zoom with the mouse wheel / trackpad. @default true */
+  wheel?: boolean;
+  /** Show the +, − and reset buttons. @default true */
+  controls?: boolean;
+  /** Corner of the zoom buttons. @default "top-left" */
+  controlsPosition?: LegendPosition;
+  /** Zoom factor of one button press or wheel notch. @default 1.5 */
+  step?: number;
+}
+
 /**
  * Configuration options for map styling and behaviour.
  * The first block mirrors `svg-world-maps`; the rest is specific to this map.
@@ -188,4 +241,20 @@ export interface MapOptions {
 
   /** Extra class name(s) on the `<svg>` element. */
   className?: string;
+
+  /**
+   * Draws a legend: `true` for the automatic legend of `values`, or a
+   * `LegendOptions` object. Rendered into the SVG, so it also works on the server.
+   * @default false
+   */
+  legend?: boolean | LegendOptions;
+
+  /**
+   * Zoom and pan with the mouse wheel, drag, pinch, keyboard (+ / − / 0 on a
+   * focused map) and on-map buttons. The buttons are part of the SVG; the
+   * behaviour is attached by `mountMap` and `<AfghanistanMap />` (or by
+   * `attachZoom` for an SVG you inserted yourself).
+   * @default false
+   */
+  zoom?: boolean | ZoomOptions;
 }

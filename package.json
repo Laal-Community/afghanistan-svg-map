@@ -1,7 +1,7 @@
 {
   "name": "afghanistan-svg-map",
   "version": "0.1.0",
-  "description": "Interactive SVG map of Afghanistan's 34 provinces (ISO 3166-2:AF) for JavaScript/TypeScript and React. Tooltips, labels, click handling, choropleth colouring, capital markers, Dari/Pashto/English names with RTL support, zero dependencies.",
+  "description": "Interactive SVG map of Afghanistan's 34 provinces (ISO 3166-2:AF) for JavaScript/TypeScript and React. Tooltips, labels, click handling, choropleth colouring with a legend, zoom and pan, PNG/SVG export, capital markers, Dari/Pashto/English names with RTL support, zero dependencies.",
   "main": "./dist/cjs/index.js",
   "module": "./dist/esm/index.js",
   "types": "./dist/cjs/index.d.ts",
@@ -64,6 +64,10 @@
     "provinces",
     "iso-3166-2",
     "choropleth",
+    "legend",
+    "zoom",
+    "pan-zoom",
+    "export-png",
     "interactive-map",
     "react",
     "react-map",
@@ -140,13 +144,13 @@
       "name": "main (ESM, everything)",
       "path": "dist/esm/index.js",
       "import": "*",
-      "limit": "15 kB"
+      "limit": "19.5 kB"
     },
     {
       "name": "main (ESM, createMap only)",
       "path": "dist/esm/index.js",
       "import": "{ createMap }",
-      "limit": "13.5 kB"
+      "limit": "14.5 kB"
     },
     {
       "name": "afghanistan-svg-map/data (ESM)",
@@ -161,7 +165,7 @@
       "ignore": [
         "react"
       ],
-      "limit": "14 kB"
+      "limit": "17 kB"
     }
   ]
 }
