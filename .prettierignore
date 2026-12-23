@@ -9,3 +9,4 @@ src/data/geometry.ts
 docs
 examples/**/.next
 examples/**/node_modules
+_site

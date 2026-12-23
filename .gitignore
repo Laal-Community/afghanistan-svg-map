@@ -6,6 +6,7 @@ examples/*/next-env.d.ts
 
 # build output
 /dist
+/_site
 *.tsbuildinfo
 *.tgz
 

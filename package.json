@@ -40,6 +40,8 @@
   },
   "sideEffects": false,
   "scripts": {
+    "docs": "node scripts/build-site.mjs",
+    "docs:serve": "npm run build && npm run docs && npx --yes serve _site",
     "build": "node scripts/clean.mjs && tsc -p tsconfig.json && tsc -p tsconfig.cjs.json && node scripts/postbuild.mjs",
     "build:data": "node scripts/build-data.mjs",
     "preview": "node scripts/render-preview.mjs",
@@ -95,7 +97,7 @@
   "bugs": {
     "url": "https://github.com/homayounmmdy/afghanistan-svg-map/issues"
   },
-  "homepage": "https://github.com/homayounmmdy/afghanistan-svg-map#readme",
+  "homepage": "https://homayounmmdy.github.io/afghanistan-svg-map/",
   "files": [
     "dist",
     "CHANGELOG.md",
