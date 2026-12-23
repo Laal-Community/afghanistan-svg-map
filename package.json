@@ -132,7 +132,7 @@
     "globals": "^17.15.0",
     "jest": "^30.0.0",
     "jest-environment-jsdom": "^30.0.0",
-    "mapshaper": "^0.6.121",
+    "mapshaper": "^0.8.24",
     "prettier": "^3.10.3",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
