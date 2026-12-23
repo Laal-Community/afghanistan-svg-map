@@ -71,6 +71,28 @@ document.querySelectorAll(".feature").forEach((card) => {
   });
 });
 
+// ── theme toggle ─────────────────────────────────────────────────────────
+const root = document.documentElement;
+const themeMeta = document.querySelector('meta[name="theme-color"]');
+const setTheme = (theme) => {
+  root.dataset.theme = theme;
+  themeMeta?.setAttribute("content", theme === "light" ? "#fbf7f6" : "#090506");
+  try {
+    localStorage.setItem("asm-theme", theme);
+  } catch {
+    /* private mode */
+  }
+  document.querySelector(".theme")?.setAttribute("aria-pressed", String(theme === "light"));
+  dispatchEvent(new CustomEvent("asm-theme", { detail: theme }));
+};
+themeMeta?.setAttribute("content", root.dataset.theme === "light" ? "#fbf7f6" : "#090506");
+document.querySelector(".theme")?.setAttribute("aria-pressed", String(root.dataset.theme === "light"));
+document.querySelector(".theme")?.addEventListener("click", () => {
+  const next = root.dataset.theme === "light" ? "dark" : "light";
+  if (document.startViewTransition && !reduce) document.startViewTransition(() => setTheme(next));
+  else setTheme(next);
+});
+
 // ── copy buttons ─────────────────────────────────────────────────────────
 document.addEventListener("click", async (e) => {
   const btn = e.target.closest(".copy");
@@ -104,25 +126,51 @@ const info = document.getElementById("info");
 const opts = { showLabels: true, capitals: false, legend: true, zoom: true };
 let selected;
 
-const options = () => ({
-  lang,
-  size: "responsive",
-  values,
-  colorScale: { from: "#3b1219", to: "#ff3355" },
-  background: "#1a0c0f",
-  noDataColor: "#241a1c",
-  borders: "#090506",
-  borderWidth: 1,
-  hoverColor: "#ff8a9c",
-  labelColor: "#fbeff1",
-  showLabels: opts.showLabels,
-  capitals: opts.capitals ? { color: "#ffffff" } : false,
-  legend: opts.legend ? { title: s.legendTitle, format: fmt } : false,
-  zoom: opts.zoom,
-  selected,
-  selectedColor: "#ffd0d8",
-  tooltip: (p, v) => (v === undefined ? p.name[lang] : `${p.name[lang]}: ${fmt(v)}`),
-});
+const PALETTES = {
+  dark: {
+    colorScale: { from: "#3b1219", to: "#ff3355" },
+    background: "#1a0c0f",
+    noDataColor: "#241a1c",
+    borders: "#090506",
+    hoverColor: "#ff8a9c",
+    labelColor: "#fbeff1",
+    selectedColor: "#ffd0d8",
+    capital: "#ffffff",
+  },
+  light: {
+    colorScale: { from: "#fde4e8", to: "#9b0c25" },
+    background: "#ffffff",
+    noDataColor: "#efe7e9",
+    borders: "#ffffff",
+    hoverColor: "#f59e0b",
+    labelColor: "#2a1015",
+    selectedColor: "#1c0b0f",
+    capital: "#1c0b0f",
+  },
+};
+
+const options = () => {
+  const c = PALETTES[root.dataset.theme === "light" ? "light" : "dark"];
+  return {
+    lang,
+    size: "responsive",
+    values,
+    colorScale: c.colorScale,
+    background: c.background,
+    noDataColor: c.noDataColor,
+    borders: c.borders,
+    borderWidth: 1,
+    hoverColor: c.hoverColor,
+    labelColor: c.labelColor,
+    showLabels: opts.showLabels,
+    capitals: opts.capitals ? { color: c.capital } : false,
+    legend: opts.legend ? { title: s.legendTitle, format: fmt } : false,
+    zoom: opts.zoom,
+    selected,
+    selectedColor: c.selectedColor,
+    tooltip: (p, v) => (v === undefined ? p.name[lang] : `${p.name[lang]}: ${fmt(v)}`),
+  };
+};
 
 const show = (p) => {
   const v = values[p.code];
@@ -153,6 +201,8 @@ const show = (p) => {
   info.style.animation = "";
 };
 
+const bg = () => (root.dataset.theme === "light" ? "#ffffff" : "#090506");
+
 const map = mountMap(el, {
   ...options(),
   onClick: (p) => {
@@ -161,6 +211,8 @@ const map = mountMap(el, {
     show(p);
   },
 });
+
+addEventListener("asm-theme", () => map.update(options()));
 
 document.querySelectorAll("[data-opt]").forEach((input) => {
   input.addEventListener("change", () => {
@@ -172,12 +224,12 @@ document.querySelectorAll("[data-opt]").forEach((input) => {
 document
   .querySelector('[data-action="png"]')
   .addEventListener("click", () =>
-    downloadMap(map.svg, { format: "png", scale: 2, background: "#090506", filename: "afghanistan-map" }),
+    downloadMap(map.svg, { format: "png", scale: 2, background: bg(), filename: "afghanistan-map" }),
   );
 document
   .querySelector('[data-action="svg"]')
   .addEventListener("click", () =>
-    downloadMap(map.svg, { format: "svg", background: "#090506", filename: "afghanistan-map" }),
+    downloadMap(map.svg, { format: "svg", background: bg(), filename: "afghanistan-map" }),
   );
 document.querySelector('[data-action="reset"]').addEventListener("click", () => {
   map.zoom?.reset();

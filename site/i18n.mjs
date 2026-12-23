@@ -6,6 +6,7 @@ export const LANGS = ["en", "fa", "ps"];
 
 export const T = {
   en: {
+    theme: "Switch between dark and light theme",
     heroH1: ["The map of Afghanistan,", "ready for your app."],
     stats: [
       [34, "provinces"],
@@ -152,6 +153,7 @@ export const T = {
   },
 
   fa: {
+    theme: "تغییر تم تیره و روشن",
     heroH1: ["نقشهٔ افغانستان،", "آماده برای برنامهٔ شما."],
     stats: [
       [34, "ولایت"],
@@ -297,6 +299,7 @@ export const T = {
   },
 
   ps: {
+    theme: "د تیاره او روښانه بڼې بدلول",
     heroH1: ["د افغانستان نقشه،", "ستاسو اپ ته چمتو."],
     stats: [
       [34, "ولایتونه"],

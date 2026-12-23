@@ -2,6 +2,8 @@
   <b>🇬🇧 English</b> · <a href="./README.fa.md">دری</a> · <a href="./README.ps.md">پښتو</a> · <a href="https://laal-community.github.io/afghanistan-svg-map/">📘 Docs</a>
 </p>
 
+<p align="center"><a href="https://github.com/Laal-Community"><img src="./site/laal-logo.webp" height="96" alt="Laal Community"></a></p>
+
 # afghanistan-svg-map
 
 [![npm version](https://img.shields.io/npm/v/afghanistan-svg-map.svg)](https://www.npmjs.com/package/afghanistan-svg-map)

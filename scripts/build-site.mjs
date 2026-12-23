@@ -254,7 +254,7 @@ const page = (lang) => {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="dark light">
 <title>${esc(t.title)}</title>
 <meta name="description" content="${esc(t.metaDescription)}">
 <link rel="canonical" href="${SITE}${lang === "en" ? "" : `${lang}/`}">
@@ -262,13 +262,19 @@ ${LANGS.map((l) => `<link rel="alternate" hreflang="${T[l].htmlLang}" href="${SI
 <link rel="alternate" hreflang="x-default" href="${SITE}">
 <meta property="og:title" content="${esc(t.title)}">
 <meta property="og:description" content="${esc(t.metaDescription)}">
-<meta property="og:image" content="${SITE}preview.png">
+<meta property="og:image" content="${SITE}og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="${SITE}og.png">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#090506">
-<link rel="icon" href="${base}favicon.svg" type="image/svg+xml">
+<link rel="icon" href="${base}favicon.ico" sizes="48x48">
+<link rel="icon" href="${base}favicon.png" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" href="${base}apple-touch-icon.png">
 ${fonts}
 <link rel="stylesheet" href="${base}style.css">
-<script>document.documentElement.classList.add("js")</script>
+<script>(function(){var d=document.documentElement,t;d.classList.add("js");try{t=localStorage.getItem("asm-theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";d.dataset.theme=t})()</script>
 </head>
 <body>
 <div class="progress" aria-hidden="true"></div>
@@ -276,10 +282,11 @@ ${fonts}
 <a class="skip" href="#main">${lang === "en" ? "Skip to content" : lang === "fa" ? "رفتن به محتوا" : "منځپانګې ته تګ"}</a>
 <header class="top">
   <div class="wrap top-in">
-    <a class="brand" href="./"><img src="${base}laal-logo.webp" alt="" width="11" height="24"><span dir="ltr">afghanistan-svg-map</span></a>
+    <a class="brand" href="./"><img src="${base}laal-logo.webp" alt="Laal Community" width="11" height="24"><span dir="ltr">afghanistan-svg-map</span></a>
     <nav class="links" aria-label="${esc(t.nav.guide)}">
       <a href="#demo">${esc(t.nav.demo)}</a><a href="#start">${esc(t.nav.start)}</a><a href="#guide">${esc(t.nav.guide)}</a><a href="#api">${esc(t.nav.api)}</a><a href="#provinces">${esc(t.nav.provinces)}</a>
     </nav>
+    <button class="theme" type="button" aria-label="${esc(t.theme)}" title="${esc(t.theme)}"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg></button>
     <nav class="langs" aria-label="Language">
       ${LANGS.map((l) => `<a href="${href(l)}" hreflang="${T[l].htmlLang}" lang="${T[l].htmlLang}"${l === lang ? ' aria-current="page"' : ""}>${esc(T[l].langName)}</a>`).join("")}
     </nav>
@@ -421,7 +428,8 @@ for (const lang of LANGS) {
 }
 cpSync(`${root}site/style.css`, `${out}style.css`);
 cpSync(`${root}site/demo.js`, `${out}demo.js`);
-cpSync(`${root}site/favicon.svg`, `${out}favicon.svg`);
+for (const f of ["favicon.ico", "favicon.png", "apple-touch-icon.png", "icon-512.png", "og.png"])
+  cpSync(`${root}site/${f}`, `${out}${f}`);
 cpSync(`${root}site/laal-logo.webp`, `${out}laal-logo.webp`);
 cpSync(`${root}dist/esm`, `${out}lib`, { recursive: true });
 if (existsSync(`${root}docs/preview.png`)) cpSync(`${root}docs/preview.png`, `${out}preview.png`);
