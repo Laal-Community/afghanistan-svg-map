@@ -7,7 +7,7 @@
   --line: rgb(255 255 255 / 0.09);
   --line-hi: rgb(255 255 255 / 0.18);
   --text: #f5eef0;
-  --muted: #a8979b;
+  --muted: #bcaaae;
   --red: #c8102e;
   --red-hi: #ff3355;
   --red-soft: rgb(200 16 46 / 0.16);
@@ -250,8 +250,8 @@ body::before {
   grid-template-columns: 1fr 1.05fr;
   align-items: center;
   gap: 40px;
-  min-height: calc(100svh - 68px);
-  padding: 40px 0 60px;
+  min-height: min(720px, calc(100svh - 68px));
+  padding: 32px 0 40px;
 }
 @media (max-width: 920px) {
   .hero {
@@ -427,7 +427,7 @@ h1 .line {
   overflow: visible;
 }
 .hero-map .afg-province {
-  stroke-opacity: 0.55;
+  stroke-opacity: 0.85;
   animation: rise 0.9s var(--ease) both;
   animation-delay: calc(var(--i, 0) * 35ms + 0.2s);
   transform-box: fill-box;
@@ -624,7 +624,8 @@ p {
   outline-offset: 2px;
 }
 .map {
-  background: #fbf7f7;
+  background: radial-gradient(circle at 60% 40%, #1f0c11, #0d0608 70%);
+  border: 1px solid var(--line);
   border-radius: 14px;
   overflow: hidden;
   aspect-ratio: 1000 / 793;
@@ -634,6 +635,32 @@ p {
   width: 100%;
   height: auto;
 }
+/* dark skin for the demo map (ids beat the map's own stylesheet) */
+#map .afg-label,
+#map .afg-capital-name {
+  stroke: #0d0608 !important;
+}
+#map .afg-legend-bg {
+  fill: #120a0c;
+  fill-opacity: 0.92;
+  stroke: rgb(255 255 255 / 0.14);
+}
+#map .afg-legend-swatch {
+  stroke: rgb(255 255 255 / 0.25);
+}
+#map .afg-zoom-btn rect {
+  fill: #160b0e !important;
+  stroke: rgb(255 255 255 / 0.18) !important;
+}
+#map .afg-zoom-btn:hover rect {
+  fill: #2a1117 !important;
+}
+#map .afg-zoom-btn path {
+  stroke: #fbeff1 !important;
+}
+#map .afg-selected {
+  filter: drop-shadow(0 0 6px rgb(255 51 85 / 0.8));
+}
 .hint {
   font-size: 13px;
   margin: 12px 0 0;
@@ -641,7 +668,8 @@ p {
 .info {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 18px;
+  align-self: start;
 }
 #info {
   animation: fade 0.45s var(--ease);
@@ -680,7 +708,8 @@ p {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
 }
 
 /* features */

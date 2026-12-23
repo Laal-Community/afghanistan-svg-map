@@ -108,18 +108,19 @@ const options = () => ({
   lang,
   size: "responsive",
   values,
-  colorScale: { from: "#fde4e8", to: "#8f0b22" },
-  background: "#ffffff",
-  borders: "#ffffff",
+  colorScale: { from: "#3b1219", to: "#ff3355" },
+  background: "#1a0c0f",
+  noDataColor: "#241a1c",
+  borders: "#090506",
   borderWidth: 1,
-  hoverColor: "#f59e0b",
-  labelColor: "#2a1015",
+  hoverColor: "#ff8a9c",
+  labelColor: "#fbeff1",
   showLabels: opts.showLabels,
-  capitals: opts.capitals ? { color: "#111827" } : false,
+  capitals: opts.capitals ? { color: "#ffffff" } : false,
   legend: opts.legend ? { title: s.legendTitle, format: fmt } : false,
   zoom: opts.zoom,
   selected,
-  selectedColor: "#f59e0b",
+  selectedColor: "#ffd0d8",
   tooltip: (p, v) => (v === undefined ? p.name[lang] : `${p.name[lang]}: ${fmt(v)}`),
 });
 
@@ -171,12 +172,12 @@ document.querySelectorAll("[data-opt]").forEach((input) => {
 document
   .querySelector('[data-action="png"]')
   .addEventListener("click", () =>
-    downloadMap(map.svg, { format: "png", scale: 2, background: "#ffffff", filename: "afghanistan-map" }),
+    downloadMap(map.svg, { format: "png", scale: 2, background: "#090506", filename: "afghanistan-map" }),
   );
 document
   .querySelector('[data-action="svg"]')
   .addEventListener("click", () =>
-    downloadMap(map.svg, { format: "svg", background: "#ffffff", filename: "afghanistan-map" }),
+    downloadMap(map.svg, { format: "svg", background: "#090506", filename: "afghanistan-map" }),
   );
 document.querySelector('[data-action="reset"]').addEventListener("click", () => {
   map.zoom?.reset();

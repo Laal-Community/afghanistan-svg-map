@@ -199,8 +199,8 @@ const heroMap = (lang) => {
     size: "responsive",
     keyboard: false,
     showTooltip: false,
-    background: "#1a0c0f",
-    borders: "#e11d48",
+    background: "#2a0f15",
+    borders: "#ff4d6a",
     borderWidth: 0.7,
     hoverColor: "#5b1520",
     capitals: { color: "#ff4d6a", radius: 3.2 },
@@ -290,7 +290,7 @@ ${fonts}
 <section class="hero wrap">
   <div class="hero-text">
     <p class="badge" dir="ltr"><span class="dot"></span><a href="${NPM}">v${esc(pkg.version)}</a> · MIT · TypeScript</p>
-    <h1><span class="line">${esc(t.heroH1[0])}</span><span class="line grad">${esc(t.heroH1[1])}</span></h1>
+    <h1><span class="line">${esc(t.heroH1[0])}</span> <span class="line grad">${esc(t.heroH1[1])}</span></h1>
     <p class="lead">${esc(t.tagline)}</p>
     <div class="cta">
       <a class="btn primary" href="#start">${esc(t.ctaStart)}</a>
