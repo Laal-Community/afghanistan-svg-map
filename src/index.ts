@@ -1,5 +1,5 @@
 /**
- * afghanistan-svg-map
+ * @laal/afghanistan-svg-map
  *
  * Interactive SVG map of Afghanistan's 34 provinces.
  *

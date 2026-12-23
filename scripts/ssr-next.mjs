@@ -53,7 +53,7 @@ cpSync(join(root, "examples", "nextjs"), app, {
   filter: (src) => !/[\\/](node_modules|\.next)([\\/]|$)/.test(src),
 });
 const pkg = JSON.parse(readFileSync(join(app, "package.json"), "utf8"));
-pkg.dependencies["afghanistan-svg-map"] = `file:${join(work, pack.filename)}`;
+pkg.dependencies["@laal/afghanistan-svg-map"] = `file:${join(work, pack.filename)}`;
 writeFileSync(join(app, "package.json"), JSON.stringify(pkg, null, 2));
 
 console.log(`Next.js SSR check for ${pack.filename} in ${app}`);

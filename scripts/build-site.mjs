@@ -11,7 +11,7 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const out = `${root}_site/`;
 const pkg = JSON.parse((await import("node:fs")).readFileSync(`${root}package.json`, "utf8"));
 const REPO = "https://github.com/Laal-Community/afghanistan-svg-map";
-const NPM = "https://www.npmjs.com/package/afghanistan-svg-map";
+const NPM = "https://www.npmjs.com/package/@laal/afghanistan-svg-map";
 const SITE = "https://laal-community.github.io/afghanistan-svg-map/";
 
 if (!existsSync(`${root}dist/esm/index.js`)) {
@@ -49,8 +49,8 @@ const md = (s) => esc(s).replace(CODE_RE, '<code dir="ltr">$1</code>');
 
 // ── code samples (shared by every language) ─────────────────────────────────
 const CODE = {
-  install: `npm install afghanistan-svg-map`,
-  quick: (lang) => `import { createMap } from "afghanistan-svg-map";
+  install: `npm install @laal/afghanistan-svg-map`,
+  quick: (lang) => `import { createMap } from "@laal/afghanistan-svg-map";
 
 const el = document.getElementById("map");
 el.innerHTML = createMap({
@@ -63,7 +63,7 @@ el.addEventListener("click", (e) => {
   const path = e.target.closest("path[data-code]");
   if (path) console.log(path.dataset.code, path.dataset.name);
 });`,
-  mount: (lang) => `import { mountMap } from "afghanistan-svg-map";
+  mount: (lang) => `import { mountMap } from "@laal/afghanistan-svg-map";
 
 const map = mountMap(document.getElementById("map"), {
   lang: "${lang}",
@@ -71,7 +71,7 @@ const map = mountMap(document.getElementById("map"), {
   onClick: (province) => map.update({ selected: province.code }),
 });`,
   react: (lang) => `import { useState } from "react";
-import { AfghanistanMap } from "afghanistan-svg-map/react";
+import { AfghanistanMap } from "@laal/afghanistan-svg-map/react";
 
 export default function Map() {
   const [selected, setSelected] = useState();
@@ -111,7 +111,7 @@ map.zoom.reset();
 
 // React
 <AfghanistanMap zoom zoomRef={zoomRef} />;`,
-  export: `import { downloadMap, exportPNG, exportSVG } from "afghanistan-svg-map";
+  export: `import { downloadMap, exportPNG, exportSVG } from "@laal/afghanistan-svg-map";
 
 await downloadMap(map.svg, { format: "png", scale: 2, background: "#ffffff" });
 const blob = await exportPNG(map.svg, { width: 1600 });
@@ -282,7 +282,7 @@ ${fonts}
 <a class="skip" href="#main">${lang === "en" ? "Skip to content" : lang === "fa" ? "رفتن به محتوا" : "منځپانګې ته تګ"}</a>
 <header class="top">
   <div class="wrap top-in">
-    <a class="brand" href="./"><img src="${base}laal-logo.webp" alt="Laal Community" width="11" height="24"><span dir="ltr">afghanistan-svg-map</span></a>
+    <a class="brand" href="./"><img src="${base}laal-logo.webp" alt="Laal Community" width="11" height="24"><span dir="ltr">@laal/afghanistan-svg-map</span></a>
     <nav class="links" aria-label="${esc(t.nav.guide)}">
       <a href="#demo">${esc(t.nav.demo)}</a><a href="#start">${esc(t.nav.start)}</a><a href="#guide">${esc(t.nav.guide)}</a><a href="#api">${esc(t.nav.api)}</a><a href="#provinces">${esc(t.nav.provinces)}</a>
     </nav>
@@ -303,7 +303,7 @@ ${fonts}
       <a class="btn primary" href="#start">${esc(t.ctaStart)}</a>
       <a class="btn" href="${REPO}">${esc(t.ctaGithub)}</a>
     </div>
-    <div class="install-line" dir="ltr"><code><span class="prompt">$</span> npm install afghanistan-svg-map</code><button class="copy" type="button" data-text="npm install afghanistan-svg-map" data-copied="${esc(t.copied)}">${esc(t.copy)}</button></div>
+    <div class="install-line" dir="ltr"><code><span class="prompt">$</span> npm install @laal/afghanistan-svg-map</code><button class="copy" type="button" data-text="npm install @laal/afghanistan-svg-map" data-copied="${esc(t.copied)}">${esc(t.copy)}</button></div>
   </div>
   <div class="hero-map" aria-hidden="true">${heroMap(lang)}</div>
 </section>

@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { AfghanistanMap } from "afghanistan-svg-map/react";
+import { AfghanistanMap } from "@laal/afghanistan-svg-map/react";
 
 export default function ClientMap() {
   const [selected, setSelected] = useState("AF-KAN");

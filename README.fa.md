@@ -6,9 +6,9 @@
 
 <div dir="rtl">
 
-# afghanistan-svg-map
+# @laal/afghanistan-svg-map
 
-[![npm version](https://img.shields.io/npm/v/afghanistan-svg-map.svg)](https://www.npmjs.com/package/afghanistan-svg-map)
+[![npm version](https://img.shields.io/npm/v/@laal/afghanistan-svg-map.svg)](https://www.npmjs.com/package/@laal/afghanistan-svg-map)
 [![CI](https://github.com/Laal-Community/afghanistan-svg-map/actions/workflows/ci.yml/badge.svg)](https://github.com/Laal-Community/afghanistan-svg-map/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
@@ -35,7 +35,7 @@
 <div dir="ltr">
 
 ```bash
-npm install afghanistan-svg-map
+npm install @laal/afghanistan-svg-map
 ```
 
 </div>
@@ -47,7 +47,7 @@ npm install afghanistan-svg-map
 <div dir="ltr">
 
 ```javascript
-import { createMap } from "afghanistan-svg-map";
+import { createMap } from "@laal/afghanistan-svg-map";
 
 const el = document.getElementById("map");
 el.innerHTML = createMap({
@@ -69,7 +69,7 @@ el.addEventListener("click", (e) => {
 <div dir="ltr">
 
 ```javascript
-import { mountMap } from "afghanistan-svg-map";
+import { mountMap } from "@laal/afghanistan-svg-map";
 
 const map = mountMap(document.getElementById("map"), {
   lang: "fa",
@@ -86,7 +86,7 @@ const map = mountMap(document.getElementById("map"), {
 
 ```tsx
 import { useState } from "react";
-import { AfghanistanMap } from "afghanistan-svg-map/react";
+import { AfghanistanMap } from "@laal/afghanistan-svg-map/react";
 
 export default function Map() {
   const [selected, setSelected] = useState();
@@ -154,7 +154,7 @@ map.zoom.reset();
 <div dir="ltr">
 
 ```javascript
-import { downloadMap, exportPNG, exportSVG } from "afghanistan-svg-map";
+import { downloadMap, exportPNG, exportSVG } from "@laal/afghanistan-svg-map";
 
 await downloadMap(map.svg, { format: "png", scale: 2, background: "#ffffff" });
 const blob = await exportPNG(map.svg, { width: 1600 });

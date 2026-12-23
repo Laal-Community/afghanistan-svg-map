@@ -77,13 +77,13 @@ step("CommonJS require()", () => {
     join(work, "test.cjs"),
     `
 const assert = require("node:assert");
-const lib = require("afghanistan-svg-map");
+const lib = require("@laal/afghanistan-svg-map");
 assert.strictEqual(typeof lib.createMap, "function");
 assert.strictEqual(lib.default, lib.createMap);
 assert.strictEqual((lib.createMap().match(/<path /g) || []).length, 34);
-const data = require("afghanistan-svg-map/data");
+const data = require("@laal/afghanistan-svg-map/data");
 assert.strictEqual(data.PROVINCES.length, 34);
-const { AfghanistanMap } = require("afghanistan-svg-map/react");
+const { AfghanistanMap } = require("@laal/afghanistan-svg-map/react");
 const { renderToStaticMarkup } = require("react-dom/server");
 const { createElement } = require("react");
 assert.ok(renderToStaticMarkup(createElement(AfghanistanMap, { lang: "ps" })).includes("کندهار"));
@@ -97,9 +97,9 @@ step("ESM import", () => {
     join(work, "test.mjs"),
     `
 import assert from "node:assert";
-import createMap, { findProvince } from "afghanistan-svg-map";
-import { GEOMETRY } from "afghanistan-svg-map/data";
-import { AfghanistanMap } from "afghanistan-svg-map/react";
+import createMap, { findProvince } from "@laal/afghanistan-svg-map";
+import { GEOMETRY } from "@laal/afghanistan-svg-map/data";
+import { AfghanistanMap } from "@laal/afghanistan-svg-map/react";
 assert.strictEqual(typeof createMap, "function");
 assert.strictEqual(findProvince("Hilmand").code, "AF-HEL");
 assert.strictEqual(Object.keys(GEOMETRY).length, 34);
@@ -117,9 +117,9 @@ for (const [module, ext] of [
     writeFileSync(
       join(work, `types.${ext}`),
       `
-import { createMap, type MapOptions, type ProvinceCode } from "afghanistan-svg-map";
-import { PROVINCES } from "afghanistan-svg-map/data";
-import { AfghanistanMap, type AfghanistanMapProps } from "afghanistan-svg-map/react";
+import { createMap, type MapOptions, type ProvinceCode } from "@laal/afghanistan-svg-map";
+import { PROVINCES } from "@laal/afghanistan-svg-map/data";
+import { AfghanistanMap, type AfghanistanMapProps } from "@laal/afghanistan-svg-map/react";
 const code: ProvinceCode = PROVINCES[0]!.code;
 const opts: MapOptions = { lang: "fa", values: { [code]: 1 } };
 const props: AfghanistanMapProps = { ...opts, onProvinceClick: (p) => p.name.ps };

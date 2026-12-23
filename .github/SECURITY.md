@@ -11,7 +11,7 @@ We release patches for security vulnerabilities. Which versions are eligible for
 
 ## Reporting a Vulnerability
 
-If you discover a security vulnerability in `afghanistan-svg-map`, please report it privately so we can address it before it is publicly disclosed.
+If you discover a security vulnerability in `@laal/afghanistan-svg-map`, please report it privately so we can address it before it is publicly disclosed.
 
 **Please do not open a public GitHub issue for security vulnerabilities.**
 
@@ -33,4 +33,4 @@ When reporting, please include as much of the following information as possible 
 - **Resolution:** We will work on a fix and release a patch as quickly as possible.
 - **Disclosure:** We will coordinate with you on the public disclosure timeline. We generally aim to disclose vulnerabilities publicly 90 days after they are reported, or sooner if a fix is released.
 
-Thank you for helping keep `afghanistan-svg-map` and its users safe!
+Thank you for helping keep `@laal/afghanistan-svg-map` and its users safe!

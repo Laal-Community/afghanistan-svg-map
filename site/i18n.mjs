@@ -20,7 +20,7 @@ export const T = {
     langName: "English",
     htmlLang: "en",
     dir: "ltr",
-    title: "afghanistan-svg-map: interactive SVG map of Afghanistan's 34 provinces",
+    title: "@laal/afghanistan-svg-map: interactive SVG map of Afghanistan's 34 provinces",
     metaDescription:
       "Interactive, accessible SVG map of the 34 provinces of Afghanistan for JavaScript, TypeScript and React, with Dari and Pashto names, choropleth colouring, legend, zoom and PNG/SVG export.",
     nav: { demo: "Demo", start: "Get started", guide: "Guide", api: "API", provinces: "Provinces" },
@@ -167,7 +167,7 @@ export const T = {
     langName: "دری",
     htmlLang: "fa-AF",
     dir: "rtl",
-    title: "afghanistan-svg-map: نقشهٔ تعاملی SVG سی‌وچهار ولایت افغانستان",
+    title: "@laal/afghanistan-svg-map: نقشهٔ تعاملی SVG سی‌وچهار ولایت افغانستان",
     metaDescription:
       "نقشهٔ تعاملی و دسترس‌پذیر SVG سی‌وچهار ولایت افغانستان برای JavaScript، TypeScript و React، با نام‌های دری و پشتو، رنگ‌آمیزی بر اساس داده، راهنمای رنگ، بزرگ‌نمایی و خروجی PNG و SVG.",
     nav: { demo: "نمونهٔ زنده", start: "شروع", guide: "راهنما", api: "API", provinces: "ولایات" },
@@ -313,7 +313,7 @@ export const T = {
     langName: "پښتو",
     htmlLang: "ps-AF",
     dir: "rtl",
-    title: "afghanistan-svg-map: د افغانستان د ۳۴ ولایتونو تعاملي SVG نقشه",
+    title: "@laal/afghanistan-svg-map: د افغانستان د ۳۴ ولایتونو تعاملي SVG نقشه",
     metaDescription:
       "د افغانستان د ۳۴ ولایتونو تعاملي او د لاسرسي وړ SVG نقشه د JavaScript، TypeScript او React لپاره، د دري او پښتو نومونو، د معلوماتو له مخې رنګولو، رنګ لارښود، لوییدو او د PNG او SVG صادرولو سره.",
     nav: { demo: "ژوندۍ بېلګه", start: "پیل", guide: "لارښود", api: "API", provinces: "ولایتونه" },

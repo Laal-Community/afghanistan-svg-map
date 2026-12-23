@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping improve `afghanistan-svg-map`!
+Thanks for helping improve `@laal/afghanistan-svg-map`!
 
 1. Fork the repository and create a branch.
 2. `npm install`, then make your change.

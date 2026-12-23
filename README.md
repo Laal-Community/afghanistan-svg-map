@@ -4,16 +4,16 @@
 
 <p align="center"><a href="https://github.com/Laal-Community"><img src="./site/laal-logo.webp" height="96" alt="Laal Community"></a></p>
 
-# afghanistan-svg-map
+# @laal/afghanistan-svg-map
 
-[![npm version](https://img.shields.io/npm/v/afghanistan-svg-map.svg)](https://www.npmjs.com/package/afghanistan-svg-map)
+[![npm version](https://img.shields.io/npm/v/@laal/afghanistan-svg-map.svg)](https://www.npmjs.com/package/@laal/afghanistan-svg-map)
 [![CI](https://github.com/Laal-Community/afghanistan-svg-map/actions/workflows/ci.yml/badge.svg)](https://github.com/Laal-Community/afghanistan-svg-map/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![npm downloads](https://img.shields.io/npm/dt/afghanistan-svg-map.svg)](https://www.npmjs.com/package/afghanistan-svg-map)
+[![npm downloads](https://img.shields.io/npm/dt/@laal/afghanistan-svg-map.svg)](https://www.npmjs.com/package/@laal/afghanistan-svg-map)
 
 Simple, lightweight, and interactive SVG map of **Afghanistan's 34 provinces** for modern JavaScript, TypeScript and React projects.
 
-<img width="1400" alt="afghanistan-svg-map preview: the 34 provinces of Afghanistan with labels and capital markers" src="https://raw.githubusercontent.com/Laal-Community/afghanistan-svg-map/main/docs/preview.png" />
+<img width="1400" alt="@laal/afghanistan-svg-map preview: the 34 provinces of Afghanistan with labels and capital markers" src="https://raw.githubusercontent.com/Laal-Community/afghanistan-svg-map/main/docs/preview.png" />
 
 > 📘 **[Docs & live demo](https://laal-community.github.io/afghanistan-svg-map/)** · 💬 [Issues](https://github.com/Laal-Community/afghanistan-svg-map/issues)
 > 🌍 Need other countries too? See [svg-world-maps](https://github.com/homayounmmdy/svg-world-maps), this package's big sibling.
@@ -25,7 +25,7 @@ Simple, lightweight, and interactive SVG map of **Afghanistan's 34 provinces** f
 - 🗺️ **All 34 provinces** as SVG paths with stable ids: their **ISO 3166-2:AF codes** (`AF-KAB`, `AF-HER`, `AF-KAN` …).
 - 🌐 **English, Dari and Pashto** names for every province and capital, with **RTL-ready** labels and tooltips.
 - ⚡ **Zero dependencies**: one function returns an SVG string. Works with React, Next.js, Vue, Svelte, Angular or vanilla JS.
-- ⚛️ **React component** (`afghanistan-svg-map/react`) rendering real SVG elements with typed click / hover callbacks.
+- ⚛️ **React component** (`@laal/afghanistan-svg-map/react`) rendering real SVG elements with typed click / hover callbacks.
 - 🖱️ **Interactive**: hover colour, native tooltips, labels, `data-*` attributes for click handling, and a tiny `mountMap()` helper for vanilla JS.
 - ♿ **Keyboard accessible**: every province is a focusable button with its name in your language; Enter / Space select it, with a visible focus ring.
 - 📊 **Choropleth colouring**: pass `values` and a colour scale, or fixed `fills` per province.
@@ -34,7 +34,7 @@ Simple, lightweight, and interactive SVG map of **Afghanistan's 34 provinces** f
 - 🖼️ **Export**: download the map as **PNG** or a standalone **SVG** file with one call.
 - 🏛️ **Capital markers** and **custom markers by longitude / latitude**.
 - 📦 **ESM + CommonJS**, full **TypeScript** types, tree-shakeable, ~21 KB of geometry.
-- 🧩 **Data-only entry** (`afghanistan-svg-map/data`) with province metadata, geometry and the projection, also compatible with `svg-world-maps`' `registerMapData`.
+- 🧩 **Data-only entry** (`@laal/afghanistan-svg-map/data`) with province metadata, geometry and the projection, also compatible with `svg-world-maps`' `registerMapData`.
 - 🔓 **Openly licensed data**: Natural Earth (public domain) boundaries and Wikidata (CC0) names.
 
 ---
@@ -42,11 +42,11 @@ Simple, lightweight, and interactive SVG map of **Afghanistan's 34 provinces** f
 ## 🚀 Installation
 
 ```bash
-npm install afghanistan-svg-map
+npm install @laal/afghanistan-svg-map
 # or
-yarn add afghanistan-svg-map
+yarn add @laal/afghanistan-svg-map
 # or
-pnpm add afghanistan-svg-map
+pnpm add @laal/afghanistan-svg-map
 ```
 
 ---
@@ -56,7 +56,7 @@ pnpm add afghanistan-svg-map
 ### Vanilla JavaScript
 
 ```javascript
-import { createMap } from "afghanistan-svg-map";
+import { createMap } from "@laal/afghanistan-svg-map";
 
 const container = document.getElementById("map-container");
 container.innerHTML = createMap({
@@ -86,7 +86,7 @@ container.addEventListener("keydown", (e) => {
 Or let `mountMap` wire the events and re-render for you:
 
 ```javascript
-import { mountMap } from "afghanistan-svg-map";
+import { mountMap } from "@laal/afghanistan-svg-map";
 
 const map = mountMap(document.getElementById("map-container"), {
   showLabels: true,
@@ -100,8 +100,8 @@ const map = mountMap(document.getElementById("map-container"), {
 
 ```tsx
 import { useState } from "react";
-import { AfghanistanMap } from "afghanistan-svg-map/react";
-import type { ProvinceCode } from "afghanistan-svg-map";
+import { AfghanistanMap } from "@laal/afghanistan-svg-map/react";
+import type { ProvinceCode } from "@laal/afghanistan-svg-map";
 
 export default function App() {
   const [selected, setSelected] = useState<ProvinceCode>();
@@ -152,7 +152,7 @@ createMap({
 ## 🔍 Zoom & pan
 
 ```javascript
-import { mountMap } from "afghanistan-svg-map";
+import { mountMap } from "@laal/afghanistan-svg-map";
 
 const map = mountMap(document.getElementById("map"), {
   zoom: true, // or { min: 1, max: 8, step: 1.5, wheel: true, controls: true, controlsPosition: "top-left" }
@@ -170,7 +170,7 @@ map.zoom.zoomIn(); // zoomOut(), reset(), zoomTo(["AF-KAB", "AF-PAR"]), setView(
 ## 🖼️ Export to PNG or SVG
 
 ```javascript
-import { downloadMap, exportPNG, exportSVG } from "afghanistan-svg-map";
+import { downloadMap, exportPNG, exportSVG } from "@laal/afghanistan-svg-map";
 
 await downloadMap(map.svg, { format: "png", scale: 2, background: "#ffffff", filename: "afghanistan" });
 const blob = await exportPNG(map.svg, { width: 1600 }); // a PNG Blob, e.g. for upload
@@ -256,11 +256,11 @@ Renders into `container` with delegated listeners (click, hover and Enter / Spac
 
 See [Zoom & pan](#-zoom--pan) and [Export](#️-export-to-png-or-svg). `getProvinceBBox(code)` returns a province's bounding box in viewBox units.
 
-### `<AfghanistanMap />` — `afghanistan-svg-map/react`
+### `<AfghanistanMap />` — `@laal/afghanistan-svg-map/react`
 
 All `createMap` options as props, plus `onProvinceClick`, `onProvinceHover`, `onProvinceLeave`, `onCapitalClick`, `onZoom`, `zoomRef`, `svgRef` and `style`. `onProvinceClick` / `onCapitalClick` also fire on Enter / Space, so their event is a `MouseEvent` or a `KeyboardEvent`. React ≥ 16.8 (optional peer dependency); SSR-safe and marked `"use client"`.
 
-### Data helpers (also in `afghanistan-svg-map/data`)
+### Data helpers (also in `@laal/afghanistan-svg-map/data`)
 
 | Export                                                                                | Description                                                                            |
 | :------------------------------------------------------------------------------------ | :------------------------------------------------------------------------------------- |
@@ -276,7 +276,7 @@ All `createMap` options as props, plus `onProvinceClick`, `onProvinceHover`, `on
 ```javascript
 // Use the same geometry inside svg-world-maps
 import { registerMapData, createMap } from "svg-world-maps";
-import { AFGHANISTAN } from "afghanistan-svg-map/data";
+import { AFGHANISTAN } from "@laal/afghanistan-svg-map/data";
 registerMapData("afghanistan", AFGHANISTAN);
 ```
 
@@ -367,7 +367,7 @@ Natural Earth still uses the pre-2004 province list, so its file labels Panjshir
 
 ## ❤️ Support
 
-If you find `afghanistan-svg-map` helpful, please consider:
+If you find `@laal/afghanistan-svg-map` helpful, please consider:
 
 - ⭐ Starring the repository on GitHub
 - 🐦 Sharing it with your network

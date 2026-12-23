@@ -1,6 +1,6 @@
 # Next.js example / SSR check
 
-A minimal Next.js App Router app that uses `afghanistan-svg-map`:
+A minimal Next.js App Router app that uses `@laal/afghanistan-svg-map`:
 
 - `app/page.jsx`: `<AfghanistanMap />` rendered from a **Server Component**, plus
 - `app/client-map.jsx`: a **Client Component** that passes `onProvinceClick`.
@@ -12,4 +12,4 @@ then `next start`, and checks that the server-rendered HTML contains the
 `<svg>` and all 34 province ids. CI runs it on Node 20 and 22.
 
 To play with it locally: `npm run build && npm pack` in the root, then here
-`npm install ../../afghanistan-svg-map-*.tgz && npm run dev`.
+`npm install ../../laal-afghanistan-svg-map-*.tgz && npm run dev`.

@@ -1,4 +1,4 @@
-export const metadata = { title: "afghanistan-svg-map · Next.js" };
+export const metadata = { title: "@laal/afghanistan-svg-map · Next.js" };
 
 export default function RootLayout({ children }) {
   return (

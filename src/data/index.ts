@@ -1,5 +1,5 @@
 /**
- * afghanistan-svg-map/data
+ * @laal/afghanistan-svg-map/data
  *
  * The raw data behind the map, with no rendering code: province metadata
  * (ISO codes, English / Dari / Pashto names, capitals, regions), the SVG
@@ -91,7 +91,7 @@ export const getProvincesByRegion = (region: RegionId): Province[] => PROVINCES.
  *
  * @example
  * import { registerMapData, createMap } from "svg-world-maps";
- * import { AFGHANISTAN } from "afghanistan-svg-map/data";
+ * import { AFGHANISTAN } from "@laal/afghanistan-svg-map/data";
  * registerMapData("afghanistan", AFGHANISTAN);
  */
 export const AFGHANISTAN = {

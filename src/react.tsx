@@ -1,6 +1,6 @@
 "use client";
 /**
- * afghanistan-svg-map/react
+ * @laal/afghanistan-svg-map/react
  *
  * A React component that renders the map as real SVG elements (no
  * `dangerouslySetInnerHTML`), with typed click / hover / keyboard callbacks.

@@ -46,9 +46,9 @@ jobs:
         id: published
         run: |
           VERSION="$(node -p "require('./package.json').version")"
-          if npm view "afghanistan-svg-map@$VERSION" version >/dev/null 2>&1; then
+          if npm view "@laal/afghanistan-svg-map@$VERSION" version >/dev/null 2>&1; then
             echo "already=true" >> "$GITHUB_OUTPUT"
-            echo "afghanistan-svg-map@$VERSION is already published; skipping."
+            echo "@laal/afghanistan-svg-map@$VERSION is already published; skipping."
           else
             echo "already=false" >> "$GITHUB_OUTPUT"
           fi
