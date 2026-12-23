@@ -1,3 +1,7 @@
+<p align="center">
+  <a href="./README.md">🇬🇧 English</a> · <b>دری</b> · <a href="./README.ps.md">پښتو</a> · <a href="https://laal-community.github.io/afghanistan-svg-map/fa/">📘 مستندات</a>
+</p>
+
 <div dir="rtl">
 
 # afghanistan-svg-map
@@ -10,7 +14,7 @@
 
 <img width="1400" alt="نقشهٔ ولایات افغانستان" src="https://raw.githubusercontent.com/Laal-Community/afghanistan-svg-map/main/docs/preview-fa.png" />
 
-> 📘 **[مستندات و نمونهٔ زنده](https://laal-community.github.io/afghanistan-svg-map/fa/)** · [English](./README.md) · [پښتو](./README.ps.md)
+> 📘 **[مستندات و نمونهٔ زنده](https://laal-community.github.io/afghanistan-svg-map/fa/)**
 
 ## ویژگی‌ها
 

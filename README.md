@@ -1,3 +1,7 @@
+<p align="center">
+  <b>🇬🇧 English</b> · <a href="./README.fa.md">دری</a> · <a href="./README.ps.md">پښتو</a> · <a href="https://laal-community.github.io/afghanistan-svg-map/">📘 Docs</a>
+</p>
+
 # afghanistan-svg-map
 
 [![npm version](https://img.shields.io/npm/v/afghanistan-svg-map.svg)](https://www.npmjs.com/package/afghanistan-svg-map)
@@ -9,7 +13,7 @@ Simple, lightweight, and interactive SVG map of **Afghanistan's 34 provinces** f
 
 <img width="1400" alt="afghanistan-svg-map preview: the 34 provinces of Afghanistan with labels and capital markers" src="https://raw.githubusercontent.com/Laal-Community/afghanistan-svg-map/main/docs/preview.png" />
 
-> 📘 **[Docs & live demo](https://laal-community.github.io/afghanistan-svg-map/)** · 🇦🇫 **[دری](./README.fa.md)** · **[پښتو](./README.ps.md)** · 💬 [Issues](https://github.com/Laal-Community/afghanistan-svg-map/issues)
+> 📘 **[Docs & live demo](https://laal-community.github.io/afghanistan-svg-map/)** · 💬 [Issues](https://github.com/Laal-Community/afghanistan-svg-map/issues)
 > 🌍 Need other countries too? See [svg-world-maps](https://github.com/homayounmmdy/svg-world-maps), this package's big sibling.
 
 ---
@@ -367,4 +371,4 @@ If you find `afghanistan-svg-map` helpful, please consider:
 - 🐦 Sharing it with your network
 - 📢 Telling your friends and colleagues
 
-**Made with ❤️ for the open-source community by [homayounmmdy](https://github.com/homayounmmdy)**
+**Made with ❤️ by [Laal Community](https://github.com/Laal-Community)**

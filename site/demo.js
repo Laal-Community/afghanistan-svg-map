@@ -1,9 +1,7 @@
-// Live demo on the documentation site. Uses the package's own ESM build,
-// copied to ./lib by scripts/build-site.mjs.
-const { mountMap, PROVINCES, downloadMap } = await import(new URL("./lib/index.js", import.meta.url).href);
-
+// Docs site behaviour: scroll animations, then the live demo, which uses the
+// package's own ESM build copied to ./lib by scripts/build-site.mjs.
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const lang = document.documentElement.dataset.lang || "en";
-const s = JSON.parse(document.getElementById("demo-strings").textContent);
 const locale = lang === "en" ? "en" : `${lang}-AF`;
 let nf;
 try {
@@ -12,6 +10,85 @@ try {
   nf = new Intl.NumberFormat("en", { maximumFractionDigits: 1 });
 }
 const fmt = (v) => nf.format(v);
+
+// ── reveal on scroll ─────────────────────────────────────────────────────
+const countUp = (el) => {
+  const target = Number(el.dataset.count);
+  if (reduce || !target) return;
+  const start = performance.now();
+  const tick = (now) => {
+    const k = Math.min(1, (now - start) / 1200);
+    el.textContent = fmt(Math.round(target * (1 - Math.pow(1 - k, 3))));
+    if (k < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+};
+const io = new IntersectionObserver(
+  (entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      e.target.classList.add("in");
+      e.target.querySelectorAll("[data-count]").forEach(countUp);
+      io.unobserve(e.target);
+    }
+  },
+  { rootMargin: "0px 0px -8% 0px", threshold: 0.08 },
+);
+document.querySelectorAll("[data-reveal]").forEach((el) => io.observe(el));
+
+// ── header, progress bar, active nav link ────────────────────────────────
+const top = document.querySelector(".top");
+const bar = document.querySelector(".progress");
+const navLinks = [...document.querySelectorAll(".links a")];
+const sections = navLinks.map((a) => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+let ticking = false;
+const onScroll = () => {
+  ticking = false;
+  const y = scrollY;
+  const max = document.documentElement.scrollHeight - innerHeight;
+  bar.style.setProperty("--p", max > 0 ? (y / max).toFixed(4) : "0");
+  top.classList.toggle("scrolled", y > 10);
+  let current = null;
+  for (const s of sections) if (s.getBoundingClientRect().top < innerHeight * 0.35) current = s;
+  navLinks.forEach((a) => a.classList.toggle("active", current && a.getAttribute("href") === `#${current.id}`));
+};
+addEventListener(
+  "scroll",
+  () => {
+    if (!ticking) requestAnimationFrame(onScroll);
+    ticking = true;
+  },
+  { passive: true },
+);
+onScroll();
+
+// ── glow that follows the pointer on feature cards ───────────────────────
+document.querySelectorAll(".feature").forEach((card) => {
+  card.addEventListener("pointermove", (e) => {
+    const r = card.getBoundingClientRect();
+    card.style.setProperty("--mx", `${e.clientX - r.left}px`);
+    card.style.setProperty("--my", `${e.clientY - r.top}px`);
+  });
+});
+
+// ── copy buttons ─────────────────────────────────────────────────────────
+document.addEventListener("click", async (e) => {
+  const btn = e.target.closest(".copy");
+  if (!btn) return;
+  const text = btn.dataset.text ?? btn.closest(".code")?.querySelector("pre")?.textContent ?? "";
+  try {
+    await navigator.clipboard.writeText(text);
+    const old = btn.textContent;
+    btn.textContent = btn.dataset.copied;
+    setTimeout(() => (btn.textContent = old), 1400);
+  } catch {
+    /* clipboard not available */
+  }
+});
+
+// ── live demo ────────────────────────────────────────────────────────────
+const { mountMap, PROVINCES, downloadMap } = await import(new URL("./lib/index.js", import.meta.url).href);
+const s = JSON.parse(document.getElementById("demo-strings").textContent);
 
 // Sample values (not real statistics): a stable pseudo-random number per province.
 const values = {};
@@ -31,11 +108,14 @@ const options = () => ({
   lang,
   size: "responsive",
   values,
-  colorScale: { from: "#dbeafe", to: "#1e3a8a" },
+  colorScale: { from: "#fde4e8", to: "#8f0b22" },
   background: "#ffffff",
-  borders: "#475569",
+  borders: "#ffffff",
+  borderWidth: 1,
+  hoverColor: "#f59e0b",
+  labelColor: "#2a1015",
   showLabels: opts.showLabels,
-  capitals: opts.capitals,
+  capitals: opts.capitals ? { color: "#111827" } : false,
   legend: opts.legend ? { title: s.legendTitle, format: fmt } : false,
   zoom: opts.zoom,
   selected,
@@ -46,7 +126,7 @@ const options = () => ({
 const show = (p) => {
   const v = values[p.code];
   const other = ["en", "fa", "ps"].filter((l) => l !== lang).map((l) => p.name[l]);
-  info.innerHTML = "";
+  const box = document.createElement("div");
   const h = document.createElement("h3");
   h.textContent = p.name[lang];
   const names = document.createElement("p");
@@ -65,7 +145,11 @@ const show = (p) => {
   row(s.capital, p.capital.name[lang]);
   row(s.region, s.regions[p.region] || p.region);
   row(s.value, v === undefined ? "—" : fmt(v));
-  info.append(h, names, dl);
+  box.append(h, names, dl);
+  info.replaceChildren(...box.childNodes);
+  info.style.animation = "none";
+  void info.offsetWidth; // restart the fade
+  info.style.animation = "";
 };
 
 const map = mountMap(el, {
@@ -98,21 +182,8 @@ document.querySelector('[data-action="reset"]').addEventListener("click", () => 
   map.zoom?.reset();
   selected = undefined;
   map.update(options());
-  info.innerHTML = `<p class="muted"></p>`;
-  info.firstChild.textContent = s.pick;
-});
-
-// Copy buttons on code blocks and the install line.
-document.addEventListener("click", async (e) => {
-  const btn = e.target.closest(".copy");
-  if (!btn) return;
-  const text = btn.dataset.text ?? btn.closest(".code")?.querySelector("pre")?.textContent ?? "";
-  try {
-    await navigator.clipboard.writeText(text);
-    const old = btn.textContent;
-    btn.textContent = btn.dataset.copied;
-    setTimeout(() => (btn.textContent = old), 1400);
-  } catch {
-    /* clipboard not available */
-  }
+  const p = document.createElement("p");
+  p.className = "muted";
+  p.textContent = s.pick;
+  info.replaceChildren(p);
 });

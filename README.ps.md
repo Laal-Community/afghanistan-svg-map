@@ -1,3 +1,7 @@
+<p align="center">
+  <a href="./README.md">🇬🇧 English</a> · <a href="./README.fa.md">دری</a> · <b>پښتو</b> · <a href="https://laal-community.github.io/afghanistan-svg-map/ps/">📘 لاسوند</a>
+</p>
+
 <div dir="rtl">
 
 # afghanistan-svg-map
@@ -10,7 +14,7 @@
 
 <img width="1400" alt="د افغانستان د ولایتونو نقشه" src="https://raw.githubusercontent.com/Laal-Community/afghanistan-svg-map/main/docs/preview-fa.png" />
 
-> 📘 **[لاسوند او ژوندۍ بېلګه](https://laal-community.github.io/afghanistan-svg-map/ps/)** · [English](./README.md) · [دری](./README.fa.md)
+> 📘 **[لاسوند او ژوندۍ بېلګه](https://laal-community.github.io/afghanistan-svg-map/ps/)**
 
 ## ځانګړتیاوې
 

@@ -6,6 +6,16 @@ export const LANGS = ["en", "fa", "ps"];
 
 export const T = {
   en: {
+    heroH1: ["The map of Afghanistan,", "ready for your app."],
+    stats: [
+      [34, "provinces"],
+      [3, "languages"],
+      [0, "dependencies"],
+      [8, "regions"],
+    ],
+    eyebrow: { demo: "Try it", features: "Why", start: "Install", guide: "Guide", api: "Reference", provinces: "Data" },
+    by: "A Laal Community project",
+    scrollHint: "Scroll",
     langName: "English",
     htmlLang: "en",
     dir: "ltr",
@@ -142,6 +152,16 @@ export const T = {
   },
 
   fa: {
+    heroH1: ["نقشهٔ افغانستان،", "آماده برای برنامهٔ شما."],
+    stats: [
+      [34, "ولایت"],
+      [3, "زبان"],
+      [0, "وابستگی"],
+      [8, "حوزه"],
+    ],
+    eyebrow: { demo: "امتحان کنید", features: "چرا", start: "نصب", guide: "راهنما", api: "مرجع", provinces: "داده‌ها" },
+    by: "پروژه‌ای از جامعهٔ لعل",
+    scrollHint: "اسکرول",
     langName: "دری",
     htmlLang: "fa-AF",
     dir: "rtl",
@@ -277,6 +297,16 @@ export const T = {
   },
 
   ps: {
+    heroH1: ["د افغانستان نقشه،", "ستاسو اپ ته چمتو."],
+    stats: [
+      [34, "ولایتونه"],
+      [3, "ژبې"],
+      [0, "تړاوونه"],
+      [8, "سیمې"],
+    ],
+    eyebrow: { demo: "وې ازمویئ", features: "ولې", start: "نصبول", guide: "لارښود", api: "مرجع", provinces: "معلومات" },
+    by: "د لعل ټولنې یوه پروژه",
+    scrollHint: "سکرول",
     langName: "پښتو",
     htmlLang: "ps-AF",
     dir: "rtl",

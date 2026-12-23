@@ -4,7 +4,7 @@
 // server, or let .github/workflows/pages.yml publish it to GitHub Pages.
 import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { PROVINCES, REGIONS } from "../dist/esm/index.js";
+import { createMap, PROVINCES, REGIONS } from "../dist/esm/index.js";
 import { LANGS, T } from "../site/i18n.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -174,27 +174,62 @@ const SIGNATURES = {
   PROVINCES: "PROVINCES: readonly Province[]",
 };
 
+/** Tiny syntax highlighter: comments, strings, keywords and numbers. */
+const TOKENS =
+  /(\/\/[^\n]*)|("(?:[^"\\\n]|\\.)*")|\b(import|from|const|let|await|export|default|function|return|true|false)\b|\b(\d+(?:\.\d+)?)\b/g;
+const highlight = (code) => {
+  let out = "";
+  let last = 0;
+  for (const m of code.matchAll(TOKENS)) {
+    out += esc(code.slice(last, m.index));
+    const cls = m[1] ? "c" : m[2] ? "s" : m[3] ? "k" : "n";
+    out += `<span class="tok-${cls}">${esc(m[0])}</span>`;
+    last = m.index + m[0].length;
+  }
+  return out + esc(code.slice(last));
+};
+
 const codeBlock = (code, t, label = "") =>
-  `<div class="code"><div class="code-bar"><span>${esc(label)}</span><button class="copy" type="button" data-copied="${esc(t.copied)}">${esc(t.copy)}</button></div><pre dir="ltr"><code>${esc(code)}</code></pre></div>`;
+  `<div class="code"><div class="code-bar"><span>${esc(label)}</span><button class="copy" type="button" data-copied="${esc(t.copied)}">${esc(t.copy)}</button></div><pre dir="ltr"><code>${highlight(code)}</code></pre></div>`;
+
+const heroMap = (lang) => {
+  let i = 0;
+  return createMap({
+    lang,
+    size: "responsive",
+    keyboard: false,
+    showTooltip: false,
+    background: "#1a0c0f",
+    borders: "#e11d48",
+    borderWidth: 0.7,
+    hoverColor: "#5b1520",
+    capitals: { color: "#ff4d6a", radius: 3.2 },
+    idPrefix: "hero-",
+    className: "hero-svg",
+    title: T[lang].heroH1.join(" "),
+  }).replace(/<path id="hero-/g, () => `<path style="--i:${i++}" id="hero-`);
+};
+
+const sectionHead = (eyebrow, title, n) =>
+  `<div class="sec-head" data-reveal><p class="eyebrow"><span dir="ltr">0${n}</span> ${esc(eyebrow)}</p><h2>${esc(title)}</h2></div>`;
 
 const page = (lang) => {
   const t = T[lang];
   const base = lang === "en" ? "" : "../";
   const href = (l) => (l === lang ? "./" : `${base}${l === "en" ? "" : `${l}/`}`) || "./";
   const regionName = (id) => REGIONS.find((r) => r.id === id)?.name[lang] ?? id;
-  const capitalLang = lang;
+  const nf = new Intl.NumberFormat(lang === "en" ? "en" : `${lang}-AF`);
   const demoStrings = {
     ...t.demo,
     regions: Object.fromEntries(REGIONS.map((r) => [r.id, r.name[lang]])),
   };
   const fonts =
-    lang === "en"
-      ? ""
-      : `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet">`;
+    `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>` +
+    `<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Vazirmatn:wght@400;500;700;800;900&display=swap" rel="stylesheet">`;
 
   const provinceRows = PROVINCES.map(
     (p) =>
-      `<tr><td dir="ltr"><code>${p.code}</code></td><td dir="ltr">${esc(p.name.en)}</td><td lang="fa">${esc(p.name.fa)}</td><td lang="ps">${esc(p.name.ps)}</td><td>${esc(p.capital.name[capitalLang])}</td><td>${esc(regionName(p.region))}</td></tr>`,
+      `<tr><td dir="ltr"><code>${p.code}</code></td><td dir="ltr">${esc(p.name.en)}</td><td lang="fa">${esc(p.name.fa)}</td><td lang="ps">${esc(p.name.ps)}</td><td>${esc(p.capital.name[lang])}</td><td>${esc(regionName(p.region))}</td></tr>`,
   ).join("");
 
   const optionRows = OPTIONS.map(
@@ -203,14 +238,23 @@ const page = (lang) => {
   ).join("");
 
   const fnItems = FUNCTIONS.map(
-    (f) => `<div class="fn"><code dir="ltr">${esc(SIGNATURES[f])}</code><p>${esc(t.fn[f])}</p></div>`,
+    (f, i) =>
+      `<div class="fn" data-reveal style="--d:${i % 4}"><code dir="ltr">${esc(SIGNATURES[f])}</code><p>${esc(t.fn[f])}</p></div>`,
   ).join("");
+
+  const stats = t.stats
+    .map(
+      ([n, label], i) =>
+        `<div class="stat" data-reveal style="--d:${i}"><span class="num" data-count="${n}">${nf.format(n)}</span><span class="label">${esc(label)}</span></div>`,
+    )
+    .join("");
 
   return `<!doctype html>
 <html lang="${t.htmlLang}" dir="${t.dir}" data-lang="${lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
 <title>${esc(t.title)}</title>
 <meta name="description" content="${esc(t.metaDescription)}">
 <link rel="canonical" href="${SITE}${lang === "en" ? "" : `${lang}/`}">
@@ -220,16 +264,19 @@ ${LANGS.map((l) => `<link rel="alternate" hreflang="${T[l].htmlLang}" href="${SI
 <meta property="og:description" content="${esc(t.metaDescription)}">
 <meta property="og:image" content="${SITE}preview.png">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#0f172a">
+<meta name="theme-color" content="#090506">
 <link rel="icon" href="${base}favicon.svg" type="image/svg+xml">
 ${fonts}
 <link rel="stylesheet" href="${base}style.css">
+<script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
+<div class="progress" aria-hidden="true"></div>
+<div class="glow g1" aria-hidden="true"></div><div class="glow g2" aria-hidden="true"></div>
 <a class="skip" href="#main">${lang === "en" ? "Skip to content" : lang === "fa" ? "رفتن به محتوا" : "منځپانګې ته تګ"}</a>
 <header class="top">
   <div class="wrap top-in">
-    <a class="brand" href="./"><img src="${base}favicon.svg" alt="" width="24" height="24"><span dir="ltr">afghanistan-svg-map</span></a>
+    <a class="brand" href="./"><img src="${base}laal-logo.webp" alt="" width="11" height="24"><span dir="ltr">afghanistan-svg-map</span></a>
     <nav class="links" aria-label="${esc(t.nav.guide)}">
       <a href="#demo">${esc(t.nav.demo)}</a><a href="#start">${esc(t.nav.start)}</a><a href="#guide">${esc(t.nav.guide)}</a><a href="#api">${esc(t.nav.api)}</a><a href="#provinces">${esc(t.nav.provinces)}</a>
     </nav>
@@ -241,30 +288,33 @@ ${fonts}
 
 <main id="main">
 <section class="hero wrap">
-  <p class="badge" dir="ltr"><a href="${NPM}">v${esc(pkg.version)}</a> · MIT · 34 provinces</p>
-  <h1>${lang === "en" ? "The map of Afghanistan,<br>ready for your app." : lang === "fa" ? "نقشهٔ افغانستان،<br>آماده برای برنامهٔ شما." : "د افغانستان نقشه،<br>ستاسو اپ ته چمتو."}</h1>
-  <p class="lead">${esc(t.tagline)}</p>
-  <div class="cta">
-    <a class="btn primary" href="#start">${esc(t.ctaStart)}</a>
-    <a class="btn" href="${REPO}">${esc(t.ctaGithub)}</a>
+  <div class="hero-text">
+    <p class="badge" dir="ltr"><span class="dot"></span><a href="${NPM}">v${esc(pkg.version)}</a> · MIT · TypeScript</p>
+    <h1><span class="line">${esc(t.heroH1[0])}</span><span class="line grad">${esc(t.heroH1[1])}</span></h1>
+    <p class="lead">${esc(t.tagline)}</p>
+    <div class="cta">
+      <a class="btn primary" href="#start">${esc(t.ctaStart)}</a>
+      <a class="btn" href="${REPO}">${esc(t.ctaGithub)}</a>
+    </div>
+    <div class="install-line" dir="ltr"><code><span class="prompt">$</span> npm install afghanistan-svg-map</code><button class="copy" type="button" data-text="npm install afghanistan-svg-map" data-copied="${esc(t.copied)}">${esc(t.copy)}</button></div>
   </div>
-  <div class="install-line" dir="ltr"><code>$ npm install afghanistan-svg-map</code><button class="copy" type="button" data-text="npm install afghanistan-svg-map" data-copied="${esc(t.copied)}">${esc(t.copy)}</button></div>
+  <div class="hero-map" aria-hidden="true">${heroMap(lang)}</div>
 </section>
 
+<section class="wrap stats">${stats}</section>
+
 <section id="demo" class="wrap demo">
-  <div class="demo-head">
-    <h2>${esc(t.demo.title)}</h2>
-    <p class="muted">${esc(t.demo.sample)}</p>
-  </div>
-  <div class="demo-grid">
+  ${sectionHead(t.eyebrow.demo, t.demo.title, 1)}
+  <p class="muted sub" data-reveal>${esc(t.demo.sample)}</p>
+  <div class="demo-grid" data-reveal>
     <div class="map-card">
       <div class="toolbar" role="group" aria-label="${esc(t.demo.title)}">
-        <label><input type="checkbox" data-opt="showLabels" checked> ${esc(t.demo.labels)}</label>
-        <label><input type="checkbox" data-opt="capitals"> ${esc(t.demo.capitals)}</label>
-        <label><input type="checkbox" data-opt="legend" checked> ${esc(t.demo.legend)}</label>
-        <label><input type="checkbox" data-opt="zoom" checked> ${esc(t.demo.zoom)}</label>
+        <label><input type="checkbox" data-opt="showLabels" checked><span>${esc(t.demo.labels)}</span></label>
+        <label><input type="checkbox" data-opt="capitals"><span>${esc(t.demo.capitals)}</span></label>
+        <label><input type="checkbox" data-opt="legend" checked><span>${esc(t.demo.legend)}</span></label>
+        <label><input type="checkbox" data-opt="zoom" checked><span>${esc(t.demo.zoom)}</span></label>
       </div>
-      <div id="map" class="map" aria-live="off"><noscript>JavaScript</noscript></div>
+      <div id="map" class="map"><noscript>JavaScript</noscript></div>
       <p class="hint muted">${esc(t.demo.hint)}</p>
     </div>
     <aside class="info" aria-live="polite">
@@ -280,76 +330,79 @@ ${fonts}
 </section>
 
 <section class="wrap">
-  <h2>${esc(t.featuresTitle)}</h2>
+  ${sectionHead(t.eyebrow.features, t.featuresTitle, 2)}
   <div class="features">
-    ${t.features.map(([h, p]) => `<div class="feature"><h3>${esc(h)}</h3><p>${md(p)}</p></div>`).join("")}
+    ${t.features.map(([h, p], i) => `<div class="feature" data-reveal style="--d:${i % 4}"><span class="fi" dir="ltr">${String(i + 1).padStart(2, "0")}</span><h3>${esc(h)}</h3><p>${md(p)}</p></div>`).join("")}
   </div>
 </section>
 
 <section id="start" class="wrap">
-  <h2>${esc(t.install)}</h2>
-  ${codeBlock(CODE.install, t, "bash")}
-  <h2>${esc(t.quick)}</h2>
-  <p>${md(t.quickText)}</p>
-  ${codeBlock(CODE.quick(lang), t, "JavaScript")}
-  <p>${md(t.mountText)}</p>
-  ${codeBlock(CODE.mount(lang), t, "JavaScript")}
-  <h2>${esc(t.react)}</h2>
-  <p>${md(t.reactText)}</p>
-  ${codeBlock(CODE.react(lang), t, "TSX")}
+  ${sectionHead(t.eyebrow.start, t.install, 3)}
+  <div data-reveal>${codeBlock(CODE.install, t, "bash")}</div>
+  <h3 data-reveal>${esc(t.quick)}</h3>
+  <p data-reveal>${md(t.quickText)}</p>
+  <div data-reveal>${codeBlock(CODE.quick(lang), t, "JavaScript")}</div>
+  <p data-reveal>${md(t.mountText)}</p>
+  <div data-reveal>${codeBlock(CODE.mount(lang), t, "JavaScript")}</div>
+  <h3 data-reveal>${esc(t.react)}</h3>
+  <p data-reveal>${md(t.reactText)}</p>
+  <div data-reveal>${codeBlock(CODE.react(lang), t, "TSX")}</div>
 </section>
 
 <section id="guide" class="wrap">
-  <h2>${esc(t.guide)}</h2>
-  <h3>${esc(t.choropleth)}</h3>
-  <p>${md(t.choroplethText)}</p>
-  ${codeBlock(CODE.choropleth(lang, t.demo.legendTitle), t, "JavaScript")}
-  <p>${md(t.choroplethRtl)}</p>
-  <p>${md(t.itemsText)}</p>
-  ${codeBlock(CODE.items, t, "JavaScript")}
-  <h3>${esc(t.zoom)}</h3>
-  <p>${md(t.zoomText)}</p>
-  ${codeBlock(CODE.zoom, t, "JavaScript")}
-  <p class="note">${md(t.zoomWheel)}</p>
-  <h3>${esc(t.exportTitle)}</h3>
-  ${codeBlock(CODE.export, t, "JavaScript")}
-  <p>${md(t.exportText)}</p>
-  <h3>${esc(t.markers)}</h3>
-  <p>${md(t.markersText)}</p>
-  ${codeBlock(CODE.markers, t, "JavaScript")}
-  <h3>${esc(t.a11y)}</h3>
-  <p>${md(t.a11yText)}</p>
+  ${sectionHead(t.eyebrow.guide, t.guide, 4)}
+  <h3 data-reveal>${esc(t.choropleth)}</h3>
+  <p data-reveal>${md(t.choroplethText)}</p>
+  <div data-reveal>${codeBlock(CODE.choropleth(lang, t.demo.legendTitle), t, "JavaScript")}</div>
+  <p data-reveal>${md(t.choroplethRtl)}</p>
+  <p data-reveal>${md(t.itemsText)}</p>
+  <div data-reveal>${codeBlock(CODE.items, t, "JavaScript")}</div>
+  <h3 data-reveal>${esc(t.zoom)}</h3>
+  <p data-reveal>${md(t.zoomText)}</p>
+  <div data-reveal>${codeBlock(CODE.zoom, t, "JavaScript")}</div>
+  <p class="note" data-reveal>${md(t.zoomWheel)}</p>
+  <h3 data-reveal>${esc(t.exportTitle)}</h3>
+  <div data-reveal>${codeBlock(CODE.export, t, "JavaScript")}</div>
+  <p data-reveal>${md(t.exportText)}</p>
+  <h3 data-reveal>${esc(t.markers)}</h3>
+  <p data-reveal>${md(t.markersText)}</p>
+  <div data-reveal>${codeBlock(CODE.markers, t, "JavaScript")}</div>
+  <h3 data-reveal>${esc(t.a11y)}</h3>
+  <p data-reveal>${md(t.a11yText)}</p>
 </section>
 
 <section id="api" class="wrap">
-  <h2>${esc(t.api)}</h2>
-  <h3>${esc(t.functionsTitle)}</h3>
+  ${sectionHead(t.eyebrow.api, t.api, 5)}
+  <h3 data-reveal>${esc(t.functionsTitle)}</h3>
   <div class="fns">${fnItems}</div>
-  <h3>${esc(t.optionsTitle)}</h3>
-  <div class="table-wrap"><table>
+  <h3 data-reveal>${esc(t.optionsTitle)}</h3>
+  <div class="table-wrap" data-reveal><table>
     <thead><tr><th>${esc(t.colOption)}</th><th>${esc(t.colType)}</th><th>${esc(t.colDefault)}</th><th>${esc(t.colDesc)}</th></tr></thead>
     <tbody>${optionRows}</tbody>
   </table></div>
 </section>
 
 <section id="provinces" class="wrap">
-  <h2>${esc(t.provinces)}</h2>
-  <p>${esc(t.provincesText)}</p>
-  <div class="table-wrap"><table class="prov">
+  ${sectionHead(t.eyebrow.provinces, t.provinces, 6)}
+  <p data-reveal>${esc(t.provincesText)}</p>
+  <div class="table-wrap" data-reveal><table class="prov">
     <thead><tr><th>${esc(t.colCode)}</th><th>${esc(t.colEn)}</th><th>${esc(t.colFa)}</th><th>${esc(t.colPs)}</th><th>${esc(t.colCapital)}</th><th>${esc(t.colRegion)}</th></tr></thead>
     <tbody>${provinceRows}</tbody>
   </table></div>
 </section>
 
 <section class="wrap">
-  <h2>${esc(t.sources)}</h2>
-  <p>${esc(t.sourcesText)}</p>
+  <div class="sources" data-reveal>
+    <h2>${esc(t.sources)}</h2>
+    <p>${esc(t.sourcesText)}</p>
+  </div>
 </section>
 </main>
 
 <footer class="foot">
   <div class="wrap foot-in">
-    <p>${esc(t.footer)}</p>
+    <a class="laal" href="https://github.com/Laal-Community"><img src="${base}laal-logo.webp" alt="" width="17" height="36"><span><strong>Laal Community</strong><small>${esc(t.by)}</small></span></a>
+    <p class="muted">${esc(t.footer)}</p>
     <p dir="ltr"><a href="${REPO}">GitHub</a> · <a href="${NPM}">npm</a> · <a href="${REPO}/blob/main/CHANGELOG.md">Changelog</a></p>
   </div>
 </footer>
@@ -369,6 +422,7 @@ for (const lang of LANGS) {
 cpSync(`${root}site/style.css`, `${out}style.css`);
 cpSync(`${root}site/demo.js`, `${out}demo.js`);
 cpSync(`${root}site/favicon.svg`, `${out}favicon.svg`);
+cpSync(`${root}site/laal-logo.webp`, `${out}laal-logo.webp`);
 cpSync(`${root}dist/esm`, `${out}lib`, { recursive: true });
 if (existsSync(`${root}docs/preview.png`)) cpSync(`${root}docs/preview.png`, `${out}preview.png`);
 writeFileSync(`${out}.nojekyll`, "");
