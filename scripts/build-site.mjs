@@ -10,9 +10,9 @@ import { LANGS, T } from "../site/i18n.mjs";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const out = `${root}_site/`;
 const pkg = JSON.parse((await import("node:fs")).readFileSync(`${root}package.json`, "utf8"));
-const REPO = "https://github.com/homayounmmdy/afghanistan-svg-map";
+const REPO = "https://github.com/Laal-Community/afghanistan-svg-map";
 const NPM = "https://www.npmjs.com/package/afghanistan-svg-map";
-const SITE = "https://homayounmmdy.github.io/afghanistan-svg-map/";
+const SITE = "https://laal-community.github.io/afghanistan-svg-map/";
 
 if (!existsSync(`${root}dist/esm/index.js`)) {
   console.error("Run `npm run build` first.");

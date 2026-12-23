@@ -92,12 +92,12 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/homayounmmdy/afghanistan-svg-map.git"
+    "url": "git+https://github.com/Laal-Community/afghanistan-svg-map.git"
   },
   "bugs": {
-    "url": "https://github.com/homayounmmdy/afghanistan-svg-map/issues"
+    "url": "https://github.com/Laal-Community/afghanistan-svg-map/issues"
   },
-  "homepage": "https://homayounmmdy.github.io/afghanistan-svg-map/",
+  "homepage": "https://laal-community.github.io/afghanistan-svg-map/",
   "files": [
     "dist",
     "CHANGELOG.md",

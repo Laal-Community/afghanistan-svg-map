@@ -1,15 +1,15 @@
 # afghanistan-svg-map
 
 [![npm version](https://img.shields.io/npm/v/afghanistan-svg-map.svg)](https://www.npmjs.com/package/afghanistan-svg-map)
-[![CI](https://github.com/homayounmmdy/afghanistan-svg-map/actions/workflows/ci.yml/badge.svg)](https://github.com/homayounmmdy/afghanistan-svg-map/actions/workflows/ci.yml)
+[![CI](https://github.com/Laal-Community/afghanistan-svg-map/actions/workflows/ci.yml/badge.svg)](https://github.com/Laal-Community/afghanistan-svg-map/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![npm downloads](https://img.shields.io/npm/dt/afghanistan-svg-map.svg)](https://www.npmjs.com/package/afghanistan-svg-map)
 
 Simple, lightweight, and interactive SVG map of **Afghanistan's 34 provinces** for modern JavaScript, TypeScript and React projects.
 
-<img width="1400" alt="afghanistan-svg-map preview: the 34 provinces of Afghanistan with labels and capital markers" src="https://raw.githubusercontent.com/homayounmmdy/afghanistan-svg-map/main/docs/preview.png" />
+<img width="1400" alt="afghanistan-svg-map preview: the 34 provinces of Afghanistan with labels and capital markers" src="https://raw.githubusercontent.com/Laal-Community/afghanistan-svg-map/main/docs/preview.png" />
 
-> 🇦🇫 **[فارسی (دری)](./README.fa.md)** · 💬 [Issues](https://github.com/homayounmmdy/afghanistan-svg-map/issues)
+> 📘 **[Docs & live demo](https://laal-community.github.io/afghanistan-svg-map/)** · 🇦🇫 **[دری](./README.fa.md)** · **[پښتو](./README.ps.md)** · 💬 [Issues](https://github.com/Laal-Community/afghanistan-svg-map/issues)
 > 🌍 Need other countries too? See [svg-world-maps](https://github.com/homayounmmdy/svg-world-maps), this package's big sibling.
 
 ---
